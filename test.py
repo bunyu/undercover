@@ -11,40 +11,76 @@ with sync_playwright() as pw:
     p.set_default_timeout(2000)
     ev=p.evaluate
     assert ev('lang===0 && t.rules==="Règles" && labels.length===keys.length')
-    assert ev('packs.length===6 && packs.every(a=>a.length===21 && a.slice(1).every(row=>row.length===3 && row.every(pair=>pair.split("/").length===2)))')
+    assert ev('''[0,1,2].every(l=>deck(0,l).length===60 &&
+        packs.every((_,j)=>deck(j+1,l).length===10 &&
+        deck(j+1,l).every(row=>row.length===3 && row.every((pair,k)=>{
+          const a=pair.split('/')
+          return a.length===2 && !matches(a[0],a[1],k) && !matches(a[1],a[0],k)
+        }))))''')
+    for guess, target, lang in [
+        (' CHEVAUX ','Cheval',0),('JEUX DECONSTRUCTION','Jeu de construction',0),
+        ('ECOLES','École',0),('panneaux solaires','Panneau solaire',0),
+        ('ca chep','Cá chép',1),('những con mèo','Con mèo',1),
+        ('computer mice','Computer mouse',2),('BERRY','Berry',2),
+        ('boots','Boots',2),('boot','Boots',2),('CHERRIES','Cherry',2)]:
+        assert ev('a=>matches(...a)',[guess,target,lang]),guess
+    assert ev('!matches("catfish","cat",2) && !matches("car","Carsick",2)')
+    ev('n=3;recommend(); document.querySelectorAll("section .row")[2].lastElementChild.click()')
+    assert ev('white===1 && under===0')
+    assert ev('''Array.from({length:10},(_,i)=>i+3).every(size=>{
+      n=size;recommend();start()
+      return count(2)===white && count(1)===under && count(0)>n/2
+    })''')
     def click(): ev("document.querySelector('.primary').click()")
-    for language,count in enumerate([5,12,3]):
-        ev(f'n={count};setup()')
+    def vote(role):
+        click()
+        ev('role=>app.querySelectorAll("button")[alive.findIndex(k=>roles[k]===role)].click()',role)
+        click()
+    for language in range(3):
+        ev('n=12;recommend()')
         p.select_option('#language',index=language)
+        p.select_option('#difficulty',index=language)
+        p.select_option('#pack',index=3)
         p.click('#nav')
         click()
-        p.click('summary')
-        p.locator('input').first.fill('Élodie')
-        p.locator('input').nth(1).fill('Tuấn')
-        p.select_option('#pack',index=3)
+        assert ev('document.body.scrollWidth<=360')
         click()
-        assert ev('packs[2].some(r=>r[lang].split("/").includes(words[0]))')
+        assert ev('deck(3,lang).some(r=>r[lang].split("/").includes(words[0]))')
         click()
         ev('cover()')
-        assert ev('!privateView && app.innerText.includes("Élodie")')
-        for _ in range(count):
+        assert ev('!privateView')
+        for _ in range(12):
             click()
-            assert ev('app.innerText.includes(words[+(i===odd)])')
+            assert ev('roles[i]===2 ? !document.querySelector(".card h1") : document.querySelector(".card h1").textContent===words[roles[i]]')
             click()
+        assert ev('roles[speaker]!==2')
         click()
         click()
-        assert ev('round===2 && alive.length===n')
+        assert ev('round===2 && alive.length===12')
+        vote(2)
         click()
-        ev('app.querySelector("button").click();app.lastElementChild.click()')
-        assert ev('alive.length===n')
-        while True:
-            ev('app.querySelectorAll("button")[alive.indexOf(n===5 ? odd : alive.find(k=>k!==odd))].click()')
-            click()
-            if ev('alive.length===2||!alive.includes(odd)'):break
-            click()
-            click()
-        assert ev('app.innerText.includes(n===5?t.groupWins:t.oddWins)')
-        assert ev('document.body.scrollWidth<=360')
-        ev('app.lastElementChild.click()')
-        print(language,count,'passed')
+        assert ev('app.lastElementChild.disabled')
+        p.fill('#answer','xyz')
+        click()
+        assert ev('count(2)===1 && app.innerText.includes(t.wrong)')
+        click()
+        vote(2)
+        click()
+        ev('cover()')
+        assert ev('!document.querySelector("#answer")')
+        click()
+        p.fill('#answer',ev('forms(words[0],lang).pop().toUpperCase().split("").join(" ")'))
+        click()
+        assert ev('app.innerText.includes(t.correct)')
+        for target in [0,1]:
+            ev('n=7;recommend();start();nextRound()')
+            for j in range(3):
+                vote(2 if j==0 else target)
+                if j==0:
+                    click()
+                    p.fill('#answer','xyz')
+                    click()
+                if j<2:click()
+            assert ev('app.innerText.includes('+('t.groupWins' if target else 't.oddWins')+')')
+        print(language,'passed')
     assert not errors,errors

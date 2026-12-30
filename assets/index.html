@@ -20,14 +20,14 @@ details{margin-top:16px}summary{cursor:pointer}strong{color:#b3f58b}
 </style>
 <header><span><img src="icon.png"> Odd Echo</span><button id=nav>How to play</button></header>
 <main id=app></main>
-<style>dialog{background:#282640;color:white;border:0;border-radius:20px;max-width:90%}dialog::backdrop{background:#0009}header button{max-width:52%}#language{width:auto;padding:10px}label{display:block}button{overflow-wrap:anywhere}</style>
+<style>dialog{background:#282640;color:white;border:0;border-radius:20px;max-width:90%}dialog::backdrop{background:#0009}header button{max-width:52%}#answer{font-size:20px}.row span{overflow-wrap:anywhere;min-width:0}section .row{gap:7px}#language{width:auto;padding:10px}label{display:block}button{overflow-wrap:anywhere}</style>
 <script src="words.js"></script>
 <script>
 const labels=`Règles|Luật chơi|How to play
 Quitter|Thoát|End game
 Langue|Ngôn ngữ|Language
-Un téléphone, un intrus.|Một điện thoại, một người khác biệt.|One phone. One odd word.
-Donnez des indices et trouvez qui a un mot différent.|Hãy đưa ra gợi ý và tìm người có từ khác.|Give clues and find who has a different word.
+Qui bluffe ?|Ai đang giả vờ?|Who’s bluffing?
+Donnez des indices et démasquez les intrus.|Đưa ra gợi ý và tìm người trà trộn.|Give clues and find the impostors.
 Joueurs|Số người|Players
 Prénoms (facultatif)|Tên (không bắt buộc)|Names (optional)
 Joueur|Bạn|Player
@@ -35,16 +35,16 @@ Thème|Chủ đề|Word pack
 Tous les thèmes|Tất cả chủ đề|All themes
 Distribuer les mots|Chia từ|Deal words
 Choisissez des prénoms différents.|Hãy dùng tên khác nhau.|Use different names.
-Tout le monde reçoit le même mot, sauf une personne qui reçoit un mot proche. Personne ne connaît son rôle.|Mọi người nhận cùng một từ, trừ một người nhận từ khác có liên quan. Không ai biết vai của mình.|Everyone gets the same word except one person, who gets a related word. Nobody knows their role.
+Les civils partagent un mot. Les infiltrés ont tous le même mot voisin. Les chapeaux blancs improvisent sans mot. Un chapeau blanc éliminé gagne seul en devinant le mot des civils en un essai.|Dân thường có chung một từ. Các gián điệp cùng nhận một từ khác có liên quan. Mũ trắng không có từ. Khi bị loại, Mũ trắng được đoán từ của dân thường một lần và thắng một mình nếu đoán đúng.|Civilians share a word. Undercover players share a related word. White Hats get no word. A voted-out White Hat gets one guess at the civilian word and wins alone if correct.
 À tour de rôle, donnez un indice sans dire votre mot. Discutez et votez à voix haute. Choisissez ensuite le prénom de la personne éliminée. En cas d’égalité, refaites un tour.|Lần lượt đưa ra gợi ý mà không nói từ của mình. Thảo luận và bỏ phiếu công khai, rồi chọn tên người bị loại. Nếu hòa, hãy thêm một lượt gợi ý.|Take turns giving clues without saying your word. Discuss and vote aloud, then select the name of the player voted out. If tied, give another round of clues.
-Le groupe gagne s’il élimine l’intrus. L’intrus gagne s’il fait partie des deux derniers joueurs.|Cả nhóm thắng nếu loại được người có từ khác. Người đó thắng nếu còn trong hai người cuối cùng.|The group wins by voting out the odd player. The odd player wins by reaching the final two.
+Les civils gagnent en éliminant les autres rôles. Les infiltrés gagnent dès qu’ils sont au moins aussi nombreux que tous les autres réunis. Sans infiltré, un chapeau blanc encore en jeu gagne si le dernier civil sort.|Dân thường thắng khi loại hết các vai khác. Gián điệp thắng khi số gián điệp ít nhất bằng tổng số người còn lại thuộc các vai khác. Nếu hết gián điệp và dân thường, Mũ trắng còn lại thắng.|Civilians win by removing all other roles. Undercover wins when they equal or outnumber everyone else combined. If only White Hats remain, they win.
 Retour|Quay lại|Back
 Mot secret|Từ bí mật|Secret word
 Passe le téléphone à|Chuyển điện thoại cho|Pass the phone to
-Regarde ton mot en cachette.|Đừng để ai thấy từ của bạn.|Keep your word hidden from others.
+Regarde ta carte en cachette.|Đừng để ai thấy thẻ của bạn.|Keep your card hidden from others.
 Voir mon mot|Xem từ của tôi|Show my word
 Ton mot|Từ của bạn|Your word
-Cacher et continuer|Ẩn từ và tiếp tục|Hide and continue
+Masquer et continuer|Ẩn từ và tiếp tục|Hide and continue
 Tour|Vòng|Round
 À vous de jouer !|Đến lượt các bạn!|Give a clue!
 commence. Donnez un indice chacun dans le sens des aiguilles d’une montre. Discutez, puis votez ensemble.|bắt đầu. Mỗi người đưa ra một gợi ý theo chiều kim đồng hồ. Sau đó thảo luận và bình chọn cùng nhau.|starts. Give one clue each clockwise. Discuss and vote as a group.
@@ -57,20 +57,50 @@ Modifier le choix|Chọn lại|Change choice
 Quitte la partie|Bị loại|Voted out
 L’intrus est encore en jeu.|Người có từ khác vẫn còn trong nhóm.|The odd player is still in.
 Tour suivant|Vòng tiếp theo|Next round
-Le groupe gagne !|Cả nhóm thắng!|Group wins!
-L’intrus gagne !|Người có từ khác thắng!|Odd player wins!
-Intrus|Người có từ khác|Odd player
+Les civils gagnent !|Dân thường thắng!|Civilians win!
+Victoire des infiltrés !|Gián điệp thắng!|Undercover wins!
+Infiltrés|Gián điệp|Undercover
 Mot du groupe|Từ của nhóm|Group word
 Rejouer|Chơi lại|Play again
 Réglages|Cài đặt|Settings
 Quitter la partie ?|Thoát trò chơi?|End this game?
 Continuer|Tiếp tục|Continue
-3 à 12 joueurs|3–12 người chơi|3–12 players`.split('\n').map(line=>line.split('|'))
-const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range'.split(' ')
+3 à 12 joueurs|3–12 người chơi|3–12 players
+Chapeaux blancs|Mũ trắng|White Hats
+Civils|Dân thường|Civilians
+Suggestion|Đề xuất|Recommended
+Difficulté|Độ khó|Difficulty
+Facile|Dễ|Easy
+Normal|Bình thường|Normal
+Complexe|Khó|Complex
+Voir ma carte|Xem thẻ|Show my card
+Chapeau blanc|Mũ trắng|White Hat
+Tu n’as pas de mot. Écoute les indices et improvise !|Bạn không có từ. Hãy lắng nghe và ứng biến!|You have no word. Listen to the clues and bluff!
+Devine le mot des civils|Đoán từ của dân thường|Guess the civilian word
+Un seul essai. Majuscules, accents et espaces ne comptent pas.|Chỉ đoán một lần. Không phân biệt chữ hoa, dấu và khoảng trắng.|One try. Capitalization, accents and spaces don’t matter.
+Ma réponse|Câu trả lời|My guess
+Valider ma réponse|Gửi câu trả lời|Submit guess
+Mauvaise réponse|Đoán sai|Wrong guess
+Victoire !|Chiến thắng!|Winner!
+Bonne réponse !|Đoán đúng!|Correct guess!
+Sans mot|Không có từ|No word
+Rôles|Vai trò|Roles`.split('\n').map(line=>line.split('|'))
+const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range hats civilians suggest level easy normal complex card hat bluff guess hint answer submit wrong winner correct noWord rolesTitle'.split(' ')
 const app=document.querySelector('main'),nav=document.querySelector('#nav')
 let lang=0
 try{lang=Number(localStorage.language)||0}catch(e){}
-let t,n=5,names=[],category=0,live=false,privateView=false,teams,odd,words,alive,i,round,bag=[],speaker
+let t,n=5,names=[],category=0,live=false,privateView=false,teams,roles,words,alive,i,round,bag=[],speaker
+let level=0,under=1,white=1,guessing=null
+function suggested(){
+ return [n>=12?3:n>=7?2:1,n>=11?2:n>=5?1:0]
+}
+function recommend(){[under,white]=suggested();setup()}
+function count(role){return alive.filter(k=>roles[k]===role).length}
+function stepper(label,value,action,min,max){
+ return `<div class=row><span style="flex:1">${label}</span><button aria-label="${label} −" onclick="${action}(-1)" ${value<=min?'disabled':''}>−</button><b>${value}</b><button aria-label="${label} +" onclick="${action}(1)" ${value>=max?'disabled':''}>+</button></div>`
+}
+function adjustUnder(d){under+=d;if(n<5)white=1-under;setup()}
+function adjustWhite(d){white+=d;if(n<5)under=1-white;setup()}
 function show(tag,title,body){
  app.innerHTML='<small>'+tag+'</small><h1>'+title+'</h1>'+body
  nav.textContent=live?t.quit:t.rules
@@ -87,14 +117,18 @@ function rules(){
  button(t.back,setup);nav.textContent=t.back;nav.onclick=setup
 }
 function setup(){
- live=privateView=false
+ live=privateView=false;guessing=null
  document.documentElement.lang=['fr','vi','en'][lang]
  t={}
  keys.forEach((key,j)=>t[key]=labels[j][lang])
  show(t.range,t.title,`<p>${t.intro}</p>
  <label class=row>${t.language}<select id=language><option>Français</option><option>Tiếng Việt</option><option>English</option></select></label>
- <section><div class=row>${t.players}<button onclick="resizeGame(-1)" ${n===3?'disabled':''}>−</button><b>${n}</b><button onclick="resizeGame(1)" ${n===12?'disabled':''}>+</button></div>
- <details><summary>${t.names}</summary></details><br><label>${t.theme}<select id=pack></select></label></section>`)
+ <section style="margin:12px 0;padding:14px">
+ ${stepper(t.players,n,'resizeGame',3,12)}
+ ${stepper(t.odd,under,'adjustUnder',(white||n<5)?0:1,n<5?1:Math.floor((n-1)/2)-white)}
+ ${stepper(t.hats,white,'adjustWhite',(under||n<5)?0:1,n<5?1:Math.floor((n-1)/2)-under)}
+ <div class=row><strong>${t.civilians} · ${n-under-white}</strong><button style="font-size:14px;padding:10px" onclick="recommend()">${t.suggest} · ${suggested().join(' + ')}</button></div>
+ <details><summary>${t.names}</summary></details><br><label>${t.level}<select id=difficulty><option>${t.easy}</option><option>${t.normal}</option><option>${t.complex}</option></select></label><label>${t.theme}<select id=pack></select></label></section>`)
  const language=document.querySelector('#language')
  language.selectedIndex=lang
  language.onchange=()=>{
@@ -108,36 +142,46 @@ function setup(){
    field.oninput=()=>names[j]=field.value
    document.querySelector('details').appendChild(field)
  }
+ const difficulty=document.querySelector('#difficulty')
+ difficulty.selectedIndex=level
+ difficulty.onchange=()=>{level=difficulty.selectedIndex;bag=[]}
  const pack=document.querySelector('#pack')
  for(let k of [t.all,...packs.map(p=>p[0][lang])])pack.add(new Option(k))
  pack.selectedIndex=category
  pack.onchange=()=>{category=pack.selectedIndex;bag=[]}
  button(t.deal,start)
 }
-function resizeGame(d){n+=d;setup()}
+function resizeGame(d){n+=d;recommend()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function start(){
  teams=Array.from({length:n},(_,j)=>(names[j]||'').trim().normalize()||t.player+' '+(j+1))
  if(new Set(teams.map(x=>x.toLowerCase())).size<n){alert(t.duplicate);return}
- if(!bag.length)bag=category?packs[category-1].slice(1):[].concat(...packs.map(p=>p.slice(1)))
+ if(!bag.length)bag=deck(category,level)
  words=bag.splice(bag.indexOf(pick(bag)),1)[0][lang].split('/')
  if(Math.random()<.5)words.reverse()
- alive=teams.map((x,j)=>j);odd=pick(alive);round=0;i=0;live=true;handoff()
+ alive=teams.map((x,j)=>j);roles=teams.map(()=>0)
+ const pool=alive.slice()
+ for(let j=0;j<under+white;j++){
+   const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
+   roles[k]=j<under?1:2
+ }
+ guessing=null;round=0;i=0;live=true;handoff()
 }
 function nameOf(j){return teams[j].replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function handoff(){
  privateView=false
- show(t.secret+' · '+(i+1)+' / '+n,t.pass+'<br><strong>'+nameOf(i)+'</strong>','<section class=card>'+t.privacy+'</section>')
- button(t.show,reveal)
+ show(t.rolesTitle+' · '+(i+1)+' / '+n,t.pass+'<br><strong>'+nameOf(i)+'</strong>','<section class=card>'+t.privacy+'</section>')
+ button(t.card,reveal)
 }
 function reveal(){
  privateView=true
- show(t.secret,nameOf(i),'<section class=card>'+t.word+'<h1>'+words[+(i===odd)]+'</h1></section>')
+ const card=roles[i]===2?'<strong>'+t.hat+'</strong><p>'+t.bluff+'</p>':t.word+'<h1>'+words[roles[i]]+'</h1>'
+ show(t.rolesTitle,nameOf(i),'<section class=card>'+card+'</section>')
  button(t.hide,()=>{privateView=false;if(++i<n)handoff();else nextRound()})
 }
-function cover(){if(privateView)handoff()}
+function cover(){if(privateView){if(guessing!==null)guessPass();else handoff()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cover()})
-function nextRound(){speaker=pick(alive);round++;clues()}
+function nextRound(){speaker=pick(round?alive:alive.filter(k=>roles[k]!==2));round++;clues()}
 function clues(){
  show(t.round+' '+round,t.clue,'<section><strong>'+nameOf(speaker)+'</strong> '+t.starts+'</section><p>'+alive.map(nameOf).join(' · ')+'</p>')
  button(t.vote,selection)
@@ -155,13 +199,49 @@ function confirmChoice(k){
 }
 function resolveVote(k){
  alive=alive.filter(j=>j!==k)
- if(k===odd||alive.length===2){
-   show(t.round+' '+round,k===odd?t.groupWins:t.oddWins,
-   '<p>'+t.out+' · '+nameOf(k)+'</p><section>'+t.odd+' · '+nameOf(odd)+'<br><strong>'+words[1]+'</strong><br><br>'+t.group+'<br><strong>'+words[0]+'</strong></section>')
-   button(t.replay,start);button(t.settings,setup,false);return
- }
- show(t.out,nameOf(k),'<p>'+t.still+'</p>')
+ if(roles[k]===2){guessing=k;guessPass();return}
+ conclude(k)
+}
+function guessPass(){
+ privateView=false
+ show(t.hat,t.pass+'<br><strong>'+nameOf(guessing)+'</strong>','<p>'+t.guess+'</p>')
+ button(t.answer,guessScreen)
+}
+function guessScreen(){
+ privateView=true
+ show(nameOf(guessing),t.guess,'<p>'+t.hint+'</p><input id=answer maxlength=90 autocomplete=off autocorrect=off spellcheck=false placeholder="'+t.answer+'">')
+ const input=document.querySelector('#answer')
+ button(t.submit,()=>{
+   if(!clean(input.value))return
+   const correct=matches(input.value,words[0],lang)
+   const k=guessing
+   guessing=null;privateView=false
+   if(correct)finish(nameOf(k)+' · '+t.winner,t.correct)
+   else conclude(k)
+ })
+ const send=app.lastElementChild
+ send.disabled=true
+ input.oninput=()=>send.disabled=!clean(input.value)
+ input.focus()
+}
+function conclude(k){
+ const role=[t.civilians,t.odd,t.hat][roles[k]]
+ const result=t.out+' · '+nameOf(k)+' ('+role+')'+(roles[k]===2?' · '+t.wrong:'')
+ if(!count(1)&&!count(2))return finish(t.groupWins,result)
+ if(count(1)*2>=alive.length)return finish(t.oddWins,result)
+ if(count(2)===alive.length)return finish(alive.map(nameOf).join(', ')+' · '+t.winner,result)
+ show(t.round+' '+round,nameOf(k),'<p>'+result+'</p>')
  button(t.next,nextRound)
+}
+function finish(title,result){
+ const list=role=>teams.map((_,k)=>k).filter(k=>roles[k]===role).map(nameOf).join(', ')
+ let summary=''
+ for(let role=0;role<3;role++){
+   if(!list(role))continue
+   summary+='<section>'+[t.civilians,t.odd,t.hats][role]+' · <strong>'+(words[role]||t.noWord)+'</strong><p>'+list(role)+'</p></section>'
+ }
+ show(t.round+' '+round,title,'<p>'+result+'</p>'+summary)
+ button(t.replay,start);button(t.settings,setup,false)
 }
 function leave(){
  cover()
