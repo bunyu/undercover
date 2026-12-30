@@ -8,6 +8,7 @@ public class Main extends android.app.Activity {
         page=new WebView(this);
         page.setWebChromeClient(new android.webkit.WebChromeClient());
         page.getSettings().setJavaScriptEnabled(true);
+        page.getSettings().setDomStorageEnabled(true);
         page.setBackgroundColor(0xff171629);
         setContentView(page);
         page.loadUrl("file:///android_asset/index.html");

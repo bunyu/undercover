@@ -5,7 +5,7 @@
 main,header{max-width:490px;margin:auto;padding:22px}
 header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{font-weight:900}img{width:45px;vertical-align:middle}
-h1{font-size:clamp(34px,10vw,52px);line-height:1.04;letter-spacing:-.05em;margin:16px 0;overflow-wrap:anywhere}
+h1{font-size:clamp(34px,10vw,52px);line-height:1.17;letter-spacing:-.05em;margin:16px 0;overflow-wrap:anywhere}
 small{color:#ff9879;letter-spacing:2px;font:bold 12px monospace}
 p{color:#c6c3da}section{background:#282640;border-radius:24px;padding:20px;margin:22px 0}
 button,input,select{background:#393654;color:inherit;font:inherit;border:0;border-radius:15px;padding:14px;width:100%;margin:5px 0}
@@ -20,17 +20,60 @@ details{margin-top:16px}summary{cursor:pointer}strong{color:#b3f58b}
 </style>
 <header><span><img src="icon.png"> Odd Echo</span><button id=nav>How to play</button></header>
 <main id=app></main>
+<style>dialog{background:#282640;color:white;border:0;border-radius:20px;max-width:90%}dialog::backdrop{background:#0009}header button{max-width:52%}#language{width:auto;padding:10px}label{display:block}button{overflow-wrap:anywhere}</style>
+<script src="words.js"></script>
 <script>
-const decks={
-Food:'Pancake/Waffle Sushi/Sashimi Mango/Peach Taco/Burrito Coffee/Cocoa Biscuit/Cracker Honey/Syrup Soup/Stew Lemon/Lime Muffin/Cupcake Pasta/Noodles Butter/Cheese Melon/Pumpkin Jam/Jelly Cherry/Grape',
-Nature:'Tiger/Leopard Moon/Sun Lake/Pond Beach/Desert Frog/Toad Rain/Snow Bee/Wasp Rock/Pebble Forest/Jungle Shark/Dolphin Eagle/Hawk River/Canal Thunder/Lightning Cave/Tunnel Seal/Otter',
-Everyday:'Pencil/Pen Train/Tram Couch/Bed Mirror/Window Boots/Sneakers Violin/Guitar Pillow/Cushion Brush/Comb Scissors/Knife Phone/Tablet Clock/Watch Taxi/Bus Movie/Play Backpack/Suitcase Candle/Lamp',
-Places:'Airport/Station Bakery/Cafe Stadium/Arena Library/Bookstore School/College Museum/Gallery Farm/Ranch Castle/Palace Hotel/Hostel Island/Peninsula Park/Garden Market/Mall Zoo/Aquarium Clinic/Hospital Harbor/Marina'}
+const labels=`Règles|Luật chơi|How to play
+Quitter|Thoát|End game
+Langue|Ngôn ngữ|Language
+Un téléphone, un intrus.|Một điện thoại, một người khác biệt.|One phone. One odd word.
+Donnez des indices et trouvez qui a un mot différent.|Hãy đưa ra gợi ý và tìm người có từ khác.|Give clues and find who has a different word.
+Joueurs|Số người|Players
+Prénoms (facultatif)|Tên (không bắt buộc)|Names (optional)
+Joueur|Bạn|Player
+Thème|Chủ đề|Word pack
+Tous les thèmes|Tất cả chủ đề|All themes
+Distribuer les mots|Chia từ|Deal words
+Choisissez des prénoms différents.|Hãy dùng tên khác nhau.|Use different names.
+Tout le monde reçoit le même mot, sauf une personne qui reçoit un mot proche. Personne ne connaît son rôle.|Mọi người nhận cùng một từ, trừ một người nhận từ khác có liên quan. Không ai biết vai của mình.|Everyone gets the same word except one person, who gets a related word. Nobody knows their role.
+À tour de rôle, donnez un indice sans dire votre mot. Discutez et votez à voix haute. Choisissez ensuite le prénom de la personne éliminée. En cas d’égalité, refaites un tour.|Lần lượt đưa ra gợi ý mà không nói từ của mình. Thảo luận và bỏ phiếu công khai, rồi chọn tên người bị loại. Nếu hòa, hãy thêm một lượt gợi ý.|Take turns giving clues without saying your word. Discuss and vote aloud, then select the name of the player voted out. If tied, give another round of clues.
+Le groupe gagne s’il élimine l’intrus. L’intrus gagne s’il fait partie des deux derniers joueurs.|Cả nhóm thắng nếu loại được người có từ khác. Người đó thắng nếu còn trong hai người cuối cùng.|The group wins by voting out the odd player. The odd player wins by reaching the final two.
+Retour|Quay lại|Back
+Mot secret|Từ bí mật|Secret word
+Passe le téléphone à|Chuyển điện thoại cho|Pass the phone to
+Regarde ton mot en cachette.|Đừng để ai thấy từ của bạn.|Keep your word hidden from others.
+Voir mon mot|Xem từ của tôi|Show my word
+Ton mot|Từ của bạn|Your word
+Cacher et continuer|Ẩn từ và tiếp tục|Hide and continue
+Tour|Vòng|Round
+À vous de jouer !|Đến lượt các bạn!|Give a clue!
+commence. Donnez un indice chacun dans le sens des aiguilles d’une montre. Discutez, puis votez ensemble.|bắt đầu. Mỗi người đưa ra một gợi ý theo chiều kim đồng hồ. Sau đó thảo luận và bình chọn cùng nhau.|starts. Give one clue each clockwise. Discuss and vote as a group.
+Résultat du vote|Kết quả bình chọn|Record group vote
+Qui avez-vous choisi ?|Nhóm đã chọn ai?|Who did you vote out?
+Égalité · Nouveau tour|Hòa · Vòng mới|Tie · Next round
+Éliminer|Loại|Eliminate
+Confirmer|Xác nhận|Confirm
+Modifier le choix|Chọn lại|Change choice
+Quitte la partie|Bị loại|Voted out
+L’intrus est encore en jeu.|Người có từ khác vẫn còn trong nhóm.|The odd player is still in.
+Tour suivant|Vòng tiếp theo|Next round
+Le groupe gagne !|Cả nhóm thắng!|Group wins!
+L’intrus gagne !|Người có từ khác thắng!|Odd player wins!
+Intrus|Người có từ khác|Odd player
+Mot du groupe|Từ của nhóm|Group word
+Rejouer|Chơi lại|Play again
+Réglages|Cài đặt|Settings
+Quitter la partie ?|Thoát trò chơi?|End this game?
+Continuer|Tiếp tục|Continue
+3 à 12 joueurs|3–12 người chơi|3–12 players`.split('\n').map(line=>line.split('|'))
+const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range'.split(' ')
 const app=document.querySelector('main'),nav=document.querySelector('#nav')
-let n=5,names=[],category='Mix',live=false,privateView=false,teams,odd,words,alive,i,round,votes,phase,bag=[],lastDeck
+let lang=0
+try{lang=Number(localStorage.language)||0}catch(e){}
+let t,n=5,names=[],category=0,live=false,privateView=false,teams,odd,words,alive,i,round,bag=[],speaker
 function show(tag,title,body){
  app.innerHTML='<small>'+tag+'</small><h1>'+title+'</h1>'+body
- nav.textContent=live?'End game':'How to play'
+ nav.textContent=live?t.quit:t.rules
  nav.onclick=live?leave:rules
  window.scrollTo(0,0)
 }
@@ -40,73 +83,92 @@ function button(label,fn,primary=true){
  b.onclick=fn;app.appendChild(b)
 }
 function rules(){
- show('RULES','Find the odd echo.', '<p>Everyone gets the same word except one person, who gets a related word. Nobody sees their role.</p><p>Go clockwise. Give one short clue each without saying your word. Discuss, then pass the phone to vote privately.</p><p>The most votes eliminate a player. A tie means another clue round. Catch the odd player to win. If they reach the final two, they win.</p>')
- button('Got it',setup);nav.textContent='Back';nav.onclick=setup
+ show('Odd Echo',t.rules,'<p>'+[t.roles,t.how,t.win].join('</p><p>')+'</p>')
+ button(t.back,setup);nav.textContent=t.back;nav.onclick=setup
 }
 function setup(){
- live=false;privateView=false
- show('OFFLINE  /  3–12 PLAYERS','One phone.<br>One odd word.', '<p>Give clues. Spot the player whose word is different.</p><section><div class=row>Players<button onclick="resizeGame(-1)" '+(n===3?'disabled':'')+'>−</button><b>'+n+'</b><button onclick="resizeGame(1)" '+(n===12?'disabled':'')+'>+</button></div><details><summary>Player names (optional)</summary></details><br>Word pack<select></select></section>')
- for(let j=0;j<n;j++){
- let t=document.createElement('input');t.placeholder='Player '+(j+1);t.maxLength=18;t.value=names[j]||'';t.oninput=()=>names[j]=t.value;document.querySelector('details').appendChild(t)
+ live=privateView=false
+ document.documentElement.lang=['fr','vi','en'][lang]
+ t={}
+ keys.forEach((key,j)=>t[key]=labels[j][lang])
+ show(t.range,t.title,`<p>${t.intro}</p>
+ <label class=row>${t.language}<select id=language><option>Français</option><option>Tiếng Việt</option><option>English</option></select></label>
+ <section><div class=row>${t.players}<button onclick="resizeGame(-1)" ${n===3?'disabled':''}>−</button><b>${n}</b><button onclick="resizeGame(1)" ${n===12?'disabled':''}>+</button></div>
+ <details><summary>${t.names}</summary></details><br><label>${t.theme}<select id=pack></select></label></section>`)
+ const language=document.querySelector('#language')
+ language.selectedIndex=lang
+ language.onchange=()=>{
+   lang=language.selectedIndex
+   try{localStorage.language=lang}catch(e){}
+   setup()
  }
- let s=document.querySelector('select')
- for(let k of ['Mix',...Object.keys(decks)])s.add(new Option(k,k))
- s.value=category;s.onchange=()=>category=s.value
- button('Deal words  →',start)
+ for(let j=0;j<n;j++){
+   let field=document.createElement('input')
+   field.placeholder=t.player+' '+(j+1);field.maxLength=18;field.value=names[j]||''
+   field.oninput=()=>names[j]=field.value
+   document.querySelector('details').appendChild(field)
+ }
+ const pack=document.querySelector('#pack')
+ for(let k of [t.all,...packs.map(p=>p[0][lang])])pack.add(new Option(k))
+ pack.selectedIndex=category
+ pack.onchange=()=>{category=pack.selectedIndex;bag=[]}
+ button(t.deal,start)
 }
 function resizeGame(d){n+=d;setup()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function start(){
- teams=Array.from({length:n},(_,j)=>(names[j]||'').trim()||'Player '+(j+1))
- if(new Set(teams.map(x=>x.toLowerCase())).size<n){alert('Use different names for each player.');return}
- if(!bag.length||category!==lastDeck)bag=(category==='Mix'?Object.values(decks).join(' '):decks[category]).split(' ')
- lastDeck=category
- words=bag.splice(bag.indexOf(pick(bag)),1)[0].split('/')
+ teams=Array.from({length:n},(_,j)=>(names[j]||'').trim().normalize()||t.player+' '+(j+1))
+ if(new Set(teams.map(x=>x.toLowerCase())).size<n){alert(t.duplicate);return}
+ if(!bag.length)bag=category?packs[category-1].slice(1):[].concat(...packs.map(p=>p.slice(1)))
+ words=bag.splice(bag.indexOf(pick(bag)),1)[0][lang].split('/')
  if(Math.random()<.5)words.reverse()
- alive=teams.map((x,j)=>j);odd=pick(alive);round=1;i=0;live=true;phase='deal';handoff()
+ alive=teams.map((x,j)=>j);odd=pick(alive);round=0;i=0;live=true;handoff()
 }
 function nameOf(j){return teams[j].replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function handoff(){
  privateView=false
- show((phase==='deal'?'WORDS':'VOTE')+'  /  '+(i+1)+' OF '+alive.length,'Pass to<br>'+nameOf(alive[i]),'<section class=card>Only this player should look.</section>')
- button(phase==='deal'?'Show my word':'Open ballot',reveal)
+ show(t.secret+' · '+(i+1)+' / '+n,t.pass+'<br><strong>'+nameOf(i)+'</strong>','<section class=card>'+t.privacy+'</section>')
+ button(t.show,reveal)
 }
 function reveal(){
  privateView=true
- let j=alive[i]
- if(phase==='deal'){
- show('KEEP IT SECRET',nameOf(j),'<section class=card>Your word<h1>'+words[+(j===odd)]+'</h1></section>')
- button('Hide word & continue',()=>{privateView=false;if(++i<n)handoff();else clues()})
- }else{
- show('PRIVATE VOTE',nameOf(j),'<p>Who has the odd word?</p>')
- for(let k of alive)if(k!==j)button(teams[k],()=>{
- privateView=false;votes[k]++;if(++i<alive.length)handoff();else tally()
- },false)
- }
+ show(t.secret,nameOf(i),'<section class=card>'+t.word+'<h1>'+words[+(i===odd)]+'</h1></section>')
+ button(t.hide,()=>{privateView=false;if(++i<n)handoff();else nextRound()})
 }
 function cover(){if(privateView)handoff()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cover()})
+function nextRound(){speaker=pick(alive);round++;clues()}
 function clues(){
- show('ROUND '+round+'  /  '+alive.length+' LEFT','Give a clue.', '<section><strong>'+nameOf(pick(alive))+'</strong> starts. Go clockwise, one clue each. Then discuss.</section><p>'+alive.map(nameOf).join(' · ')+'</p>')
- button('Start private vote',()=>{phase='vote';i=0;votes=teams.map(()=>0);handoff()})
+ show(t.round+' '+round,t.clue,'<section><strong>'+nameOf(speaker)+'</strong> '+t.starts+'</section><p>'+alive.map(nameOf).join(' · ')+'</p>')
+ button(t.vote,selection)
 }
-function tally(){
- let top=Math.max(...votes),out=alive.filter(k=>votes[k]===top)
- let list='<section>'+alive.map(k=>'<div class=row><b>'+nameOf(k)+'</b>'+votes[k]+'</div>').join('')+'</section>'
- if(out.length===1){
- alive=alive.filter(k=>k!==out[0])
- if(out[0]===odd||alive.length===2){
- show('FINAL  /  ROUND '+round,out[0]===odd?'Group wins!':'Odd player wins!', '<p>'+nameOf(out[0])+' was voted out.</p><section>Odd player · '+nameOf(odd)+'<br><strong>'+words[1]+'</strong><br><br>Group word<br><strong>'+words[0]+'</strong></section>'+list)
- button('Play again',start);button('Change players',setup,false);return
- }}
- show('VOTE RESULTS',out.length>1?'Tie! Nobody leaves.':nameOf(out[0])+' is out.', '<p>The odd player is still in.</p>'+list)
- button('Next clue round',()=>{round++;clues()})
+function selection(){
+ show(t.round+' '+round,t.who,'')
+ for(let k of alive)button(teams[k],()=>confirmChoice(k),false)
+ button(t.tie,nextRound)
+ button(t.back,clues,false)
+}
+function confirmChoice(k){
+ show(t.vote,t.eliminate+'<br><strong>'+nameOf(k)+'</strong> ?','')
+ button(t.confirm,()=>resolveVote(k))
+ button(t.change,selection,false)
+}
+function resolveVote(k){
+ alive=alive.filter(j=>j!==k)
+ if(k===odd||alive.length===2){
+   show(t.round+' '+round,k===odd?t.groupWins:t.oddWins,
+   '<p>'+t.out+' · '+nameOf(k)+'</p><section>'+t.odd+' · '+nameOf(odd)+'<br><strong>'+words[1]+'</strong><br><br>'+t.group+'<br><strong>'+words[0]+'</strong></section>')
+   button(t.replay,start);button(t.settings,setup,false);return
+ }
+ show(t.out,nameOf(k),'<p>'+t.still+'</p>')
+ button(t.next,nextRound)
 }
 function leave(){
  cover()
  if(!live){setup();return}
  if(document.querySelector('dialog'))return
- let d=document.createElement('dialog');d.innerHTML='End this game?<button>Keep playing</button><button>End game</button>'
+ let d=document.createElement('dialog')
+ d.innerHTML=t.leave+'<button>'+t.resume+'</button><button>'+t.quit+'</button>'
  document.body.appendChild(d);d.onclose=()=>d.remove()
  d.firstElementChild.onclick=()=>d.close();d.lastElementChild.onclick=()=>{d.close();setup()};d.showModal()
 }
