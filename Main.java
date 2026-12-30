@@ -10,7 +10,11 @@ public class Main extends android.app.Activity {
         page.getSettings().setJavaScriptEnabled(true);
         page.getSettings().setDomStorageEnabled(true);
         page.setBackgroundColor(0xff171629);
-        setContentView(page);
+        android.widget.FrameLayout root=new android.widget.FrameLayout(this);
+        root.setBackgroundColor(0xff171629);
+        root.setFitsSystemWindows(true);
+        root.addView(page);
+        setContentView(root);
         page.loadUrl("file:///android_asset/index.html");
     }
     protected void onPause(){

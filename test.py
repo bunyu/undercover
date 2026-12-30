@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     p.set_default_timeout(2000)
     ev=p.evaluate
     assert ev('lang===0 && t.rules==="Règles" && labels.length===keys.length')
-    assert ev('''[0,1,2].every(l=>deck(0,l).length===60 &&
+    assert ev('''[0,1,2].every(l=>deck(0,l).length===180 &&
         packs.every((_,j)=>deck(j+1,l).length===10 &&
         deck(j+1,l).every(row=>row.length===3 && row.every((pair,k)=>{
           const a=pair.split('/')
@@ -84,3 +84,19 @@ with sync_playwright() as pw:
             assert ev('app.innerText.includes('+('t.groupWins' if target else 't.oddWins')+')')
         print(language,'passed')
     assert not errors,errors
+    for language in range(3):
+        assert ev('k=>new Set([0,1,2].flatMap(l=>deck(0,l).flatMap(r=>r[k].toLowerCase().split("/")))).size',language)==1080
+        for width,height in [(320,568),(360,740),(740,360)]:
+            p.set_viewport_size(dict(width=width,height=height))
+            ev('k=>{lang=k;category=18;level=2;bag=[];n=12;recommend()}',language)
+            for page in ['setup','results']:
+                if page=='results':
+                    ev('start();finish(t.groupWins,t.out)')
+                ev('window.scrollTo(0,document.documentElement.scrollHeight)')
+                assert ev('''()=>{
+                    const b=app.lastElementChild,r=b.getBoundingClientRect()
+                    return r.bottom<=innerHeight-72 && r.top>=0 && r.left>=0 && r.right<=innerWidth &&
+                    document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b
+                }'''),(language,width,page)
+    assert not errors,errors
+    print('Library and bottom controls passed')
