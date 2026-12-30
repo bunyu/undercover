@@ -1,4 +1,6 @@
 # Odd Echo
+
+[Download Odd Echo v1.1 for Android 8+](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)
 Pass one phone around for 3–12 players. French is the default. Choose Vietnamese or English on the setup screen. Only language preference is saved. The six packs contain 120 pairs per language. Vote aloud and select one remaining player, or choose a tie. Android 8+ with updated Android System WebView. Games are held in memory only.
 
 ## Build

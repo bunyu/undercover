@@ -1,3 +1,4 @@
 out/
 *.apk*
 *.jks
+!/OddEcho.apk
