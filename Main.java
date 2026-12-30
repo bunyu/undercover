@@ -1,6 +1,6 @@
 package party.echo.local;
 import android.webkit.WebView;
-public class Main extends android.app.Activity {
+public class Main extends android.app.Activity implements android.webkit.ValueCallback<String> {
     WebView page;
     public void onCreate(android.os.Bundle state){
         super.onCreate(state);
@@ -21,5 +21,16 @@ public class Main extends android.app.Activity {
         page.loadUrl("javascript:window.cover && cover()");
         super.onPause();
     }
-    public void onBackPressed(){ page.loadUrl("javascript:window.leave && leave()"); }
+    private boolean backPending;
+
+    @Override public void onBackPressed(){
+        if(backPending || isFinishing())return;
+        backPending=true;
+        page.evaluateJavascript("window.handleBack && handleBack()",this);
+    }
+
+    @Override public void onReceiveValue(String handled){
+        backPending=false;
+        if(!"true".equals(handled) && !isDestroyed())finish();
+    }
 }

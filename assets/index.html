@@ -235,6 +235,7 @@ function conclude(k){
  button(t.next,nextRound)
 }
 function finish(title,result){
+ live=false
  const list=role=>teams.map((_,k)=>k).filter(k=>roles[k]===role).map(nameOf).join(', ')
  let summary=''
  for(let role=0;role<3;role++){
@@ -242,12 +243,21 @@ function finish(title,result){
    summary+='<section>'+[t.civilians,t.odd,t.hats][role]+' · <strong>'+(words[role]||t.noWord)+'</strong><p>'+list(role)+'</p></section>'
  }
  show(t.round+' '+round,title,'<p>'+result+'</p>'+summary)
+ nav.textContent=t.settings;nav.onclick=setup
  button(t.replay,start);button(t.settings,setup,false)
+}
+// Return false only on setup so Android can finish the activity.
+function handleBack(){
+ const dialog=document.querySelector("dialog[open]")
+ if(dialog){dialog.close();return true}
+ if(live){leave();return true}
+ if(!document.getElementById("language")){setup();return true}
+ return false
 }
 function leave(){
  cover()
  if(!live){setup();return}
- if(document.querySelector('dialog'))return
+ if(document.querySelector('dialog[open]'))return
  let d=document.createElement('dialog')
  d.innerHTML=t.leave+'<button>'+t.resume+'</button><button>'+t.quit+'</button>'
  document.body.appendChild(d);d.onclose=()=>d.remove()

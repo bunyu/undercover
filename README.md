@@ -1,6 +1,6 @@
 # Odd Echo
 
-**[Download Odd Echo v1.3 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
+**[Download Odd Echo v1.4 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
 
 Play offline with 3–12 friends on one phone. French is the default language. You can switch to Vietnamese or English on the setup screen. Only your language preference is saved.
 
@@ -10,7 +10,9 @@ Play offline with 3–12 friends on one phone. French is the default language. Y
 2. Open the download. If Android asks, allow your browser or file manager to install this app.
 3. Tap **Install** or **Update**. You can turn off the installation permission afterward.
 
-Version 1.3 adds extra space below the controls for Android navigation buttons. It includes 18 themes with 540 pairs and 1,080 distinct words and phrases per language.
+On the setup screen, press Android Back to exit. From rules or results, Back returns to setup. During a game, Back hides private information and asks whether to end the game. Press Back again to dismiss the prompt.
+
+Version 1.3 introduced extra space below the controls for Android navigation buttons. It includes 18 themes with 540 pairs and 1,080 distinct words and phrases per language.
 
 ## How to play
 
@@ -34,7 +36,7 @@ Civilians share one word and all Undercover players share the other. White Hats 
 Civilians win when all special roles are out. Undercover wins when they make up at least half the remaining players. If only White Hats remain, they win together.
 
 ## Build
-Use Linux, Java 21, zip and Android build tools 34. Set BUILD_TOOLS to the extracted build-tools directory, ECJ to Eclipse compiler 3.38.0 jar and ANDROID_JAR to the Android platform jar (built with com.google.android:android:4.1.1.4). Export KEYSTORE pointing to your own signing keystore and STOREPASS containing its password. Use the same key and store password. Run bash build.sh. A different signing key requires uninstalling the previous build.
+Use Linux, Java 21, zip and Android build tools 34. Set BUILD_TOOLS to the extracted build-tools directory, ECJ to Eclipse compiler 3.38.0 jar and ANDROID_JAR to the Android SDK platform 35 android.jar. Export KEYSTORE pointing to your own signing keystore and STOREPASS containing its password. Use the same key and store password. Run bash build.sh. A different signing key requires uninstalling the previous build.
 
 ## Test
 Open assets/index.html in a modern browser or run python test.py after building the APK with Playwright installed and /usr/bin/chromium installed.

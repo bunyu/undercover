@@ -100,3 +100,14 @@ with sync_playwright() as pw:
                 }'''),(language,width,page)
     assert not errors,errors
     print('Library and bottom controls passed')
+    for language in range(3):
+        ev('k=>{lang=k;setup()}',language)
+        assert ev('handleBack()') is False
+        assert ev('rules();handleBack() && !handleBack()')
+        assert ev('start();reveal();handleBack() && !privateView && !!document.querySelector("dialog[open]")')
+        assert ev('handleBack() && live && !document.querySelector("dialog[open]")')
+        ev('handleBack();document.querySelector("dialog[open]").lastElementChild.click()')
+        assert ev('!live && !handleBack()')
+        assert ev('start();finish(t.groupWins,t.out);handleBack() && !handleBack()')
+    assert not errors,errors
+    print('Back navigation passed')
