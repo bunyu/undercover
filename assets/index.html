@@ -85,8 +85,13 @@ Mauvaise réponse|Đoán sai|Wrong guess
 Victoire !|Chiến thắng!|Winner!
 Bonne réponse !|Đoán đúng!|Correct guess!
 Sans mot|Không có từ|No word
-Rôles|Vai trò|Roles`.split('\n').map(line=>line.split('|'))
-const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range hats civilians suggest level easy normal complex card hat bluff guess hint answer submit wrong winner correct noWord rolesTitle'.split(' ')
+Rôles|Vai trò|Roles
+Aléatoire|Ngẫu nhiên|Random
+Il faut au moins un civil et un infiltré ou un chapeau blanc.|Cần ít nhất một dân thường và một gián điệp hoặc Mũ trắng.|Keep at least one civilian and one Undercover or White Hat.
+Nouveau tirage à chaque partie.|Bốc thăm lại mỗi ván.|Random counts are drawn each game.
+Ton prénom|Tên của bạn|Your name
+Si les infiltrés sont déjà au moins la moitié au départ, ils doivent éliminer tous les autres pour gagner.|Nếu gián điệp chiếm ít nhất một nửa ngay từ đầu, họ phải loại hết các vai khác để thắng.|If Undercover starts with half the players or more, they must eliminate all other roles to win.`.split('\n').map(line=>line.split('|'))
+const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range hats civilians suggest level easy normal complex card hat bluff guess hint answer submit wrong winner correct noWord rolesTitle random invalid redraw yourName majority'.split(' ')
 const app=document.querySelector('main'),nav=document.querySelector('#nav')
 let lang=0
 try{lang=Number(localStorage.language)||0}catch(e){}
@@ -100,8 +105,35 @@ function count(role){return alive.filter(k=>roles[k]===role).length}
 function stepper(label,value,action,min,max){
  return `<div class=row><span style="flex:1">${label}</span><button aria-label="${label} −" onclick="${action}(-1)" ${value<=min?'disabled':''}>−</button><b>${value}</b><button aria-label="${label} +" onclick="${action}(1)" ${value>=max?'disabled':''}>+</button></div>`
 }
-function adjustUnder(d){under+=d;if(n<5)white=1-under;setup()}
-function adjustWhite(d){white+=d;if(n<5)under=1-white;setup()}
+// -1 keeps the choice random across replays. Only the dealt counts change.
+function combinations(){
+ const choices=[]
+ for(let u=0;u<n;u++){
+   if(under!==-1 && under!==u)continue
+   for(let w=0;w<n-u;w++){
+     if(u+w>0 && (white===-1 || white===w))choices.push([u,w])
+   }
+ }
+ return choices
+}
+function roleInput(label,id,value){
+ let options=''
+ for(let j=-1;j<n;j++){
+   options+='<option value="'+j+'" '+(value===j?'selected':'')+'>'+(j===-1?t.random:j)+'</option>'
+ }
+ return '<label class=row><span>'+label+'</span><select style="width:49%" id="'+id+'">'+options+'</select></label>'
+}
+function updateCounts(){
+ under=Number(document.querySelector('#under').value)
+ white=Number(document.querySelector('#white').value)
+ const choices=combinations()
+ const totals=choices.map(([u,w])=>n-u-w)
+ const lo=Math.min(...totals),hi=Math.max(...totals)
+ document.querySelector('#civil').textContent=t.civilians+' · '+(!choices.length?'—':lo===hi?lo:lo+'–'+hi)
+ document.querySelector('#roleHint').textContent=!choices.length?t.invalid:
+   [under<0||white<0?t.redraw:'',choices.some(([u])=>2*u>=n)?t.majority:''].filter(Boolean).join(' ')
+ app.lastElementChild.disabled=!choices.length
+}
 function show(tag,title,body){
  app.innerHTML='<small>'+tag+'</small><h1>'+title+'</h1>'+body
  nav.textContent=live?t.quit:t.rules
@@ -114,7 +146,7 @@ function button(label,fn,primary=true){
  b.onclick=fn;app.appendChild(b)
 }
 function rules(){
- show('Odd Echo',t.rules,'<p>'+[t.roles,t.how,t.win].join('</p><p>')+'</p>')
+ show('Odd Echo',t.rules,'<p>'+[t.roles,t.how,t.win,t.majority].join('</p><p>')+'</p>')
  button(t.back,setup);nav.textContent=t.back;nav.onclick=setup
 }
 function setup(){
@@ -126,9 +158,10 @@ function setup(){
  <label class=row>${t.language}<select id=language><option>Français</option><option>Tiếng Việt</option><option>English</option></select></label>
  <section style="margin:12px 0;padding:14px">
  ${stepper(t.players,n,'resizeGame',3,12)}
- ${stepper(t.odd,under,'adjustUnder',(white||n<5)?0:1,n<5?1:Math.floor((n-1)/2)-white)}
- ${stepper(t.hats,white,'adjustWhite',(under||n<5)?0:1,n<5?1:Math.floor((n-1)/2)-under)}
- <div class=row><strong>${t.civilians} · ${n-under-white}</strong><button style="font-size:14px;padding:10px" onclick="recommend()">${t.suggest} · ${suggested().join(' + ')}</button></div>
+ ${roleInput(t.odd,'under',under)}
+ ${roleInput(t.hats,'white',white)}
+ <div class=row><strong id=civil></strong><button style="font-size:14px;padding:10px" onclick="recommend()">${t.suggest} · ${suggested().join(' + ')}</button></div>
+ <p id=roleHint aria-live="polite" style="font-size:14px"></p>
  <details><summary>${t.names}</summary></details><br><label>${t.level}<select id=difficulty><option>${t.easy}</option><option>${t.normal}</option><option>${t.complex}</option></select></label><label>${t.theme}<select id=pack></select></label></section>`)
  const language=document.querySelector('#language')
  language.selectedIndex=lang
@@ -151,10 +184,16 @@ function setup(){
  pack.selectedIndex=category
  pack.onchange=()=>{category=pack.selectedIndex;bag=[]}
  button(t.deal,start)
+ document.querySelector('#under').onchange=updateCounts
+ document.querySelector('#white').onchange=updateCounts
+ updateCounts()
 }
 function resizeGame(d){n+=d;recommend()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function start(){
+ const choice=pick(combinations())
+ if(!choice)return
+ const [u,w]=choice
  teams=Array.from({length:n},(_,j)=>(names[j]||'').trim().normalize()||t.player+' '+(j+1))
  if(new Set(teams.map(x=>x.toLowerCase())).size<n){alert(t.duplicate);return}
  if(!bag.length)bag=deck(category,level)
@@ -162,19 +201,34 @@ function start(){
  if(Math.random()<.5)words.reverse()
  alive=teams.map((x,j)=>j);roles=teams.map(()=>0)
  const pool=alive.slice()
- for(let j=0;j<under+white;j++){
+ for(let j=0;j<u+w;j++){
    const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
-   roles[k]=j<under?1:2
+   roles[k]=j<u?1:2
  }
  guessing=null;round=0;i=0;live=true;handoff()
 }
 function nameOf(j){return teams[j].replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function handoff(){
  privateView=false
- show(t.rolesTitle+' · '+(i+1)+' / '+n,t.pass+'<br><strong>'+nameOf(i)+'</strong>','<section class=card>'+t.privacy+'</section>')
+ show(t.rolesTitle+' · '+(i+1)+' / '+n,t.pass+'<br><strong>'+nameOf(i)+'</strong>','<p>'+t.privacy+'</p><label>'+t.yourName+'<input id=turnName maxlength=18 autocomplete=off></label><p id=nameError role=alert></p>')
+ const field=document.querySelector('#turnName')
+ field.value=names[i]||''
+ field.placeholder=t.player+' '+(i+1)
+ field.onfocus=()=>field.select()
+ field.oninput=()=>document.querySelector('#nameError').textContent=''
  button(t.card,reveal)
 }
 function reveal(){
+ const field=document.querySelector('#turnName')
+ const entered=field.value.trim().normalize()
+ const candidate=entered||t.player+' '+(i+1)
+ if(teams.some((name,j)=>j!==i && name.toLowerCase()===candidate.toLowerCase())){
+   document.querySelector('#nameError').textContent=t.duplicate
+   field.focus()
+   return
+ }
+ names[i]=entered
+ teams[i]=candidate
  privateView=true
  const card=roles[i]===2?'<strong>'+t.hat+'</strong><p>'+t.bluff+'</p>':t.word+'<h1>'+words[roles[i]]+'</h1>'
  show(t.rolesTitle,nameOf(i),'<section class=card>'+card+'</section>')
@@ -229,7 +283,8 @@ function conclude(k){
  const role=[t.civilians,t.odd,t.hat][roles[k]]
  const result=t.out+' · '+nameOf(k)+' ('+role+')'+(roles[k]===2?' · '+t.wrong:'')
  if(!count(1)&&!count(2))return finish(t.groupWins,result)
- if(count(1)*2>=alive.length)return finish(t.oddWins,result)
+ const startedAtParity=roles.filter(role=>role===1).length*2>=n
+ if(startedAtParity?count(1)===alive.length:count(1)*2>=alive.length)return finish(t.oddWins,result)
  if(count(2)===alive.length)return finish(alive.map(nameOf).join(', ')+' · '+t.winner,result)
  show(t.round+' '+round,nameOf(k),'<p>'+result+'</p>')
  button(t.next,nextRound)

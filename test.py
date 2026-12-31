@@ -25,7 +25,10 @@ with sync_playwright() as pw:
         ('boots','Boots',2),('boot','Boots',2),('CHERRIES','Cherry',2)]:
         assert ev('a=>matches(...a)',[guess,target,lang]),guess
     assert ev('!matches("catfish","cat",2) && !matches("car","Carsick",2)')
-    ev('n=3;recommend(); document.querySelectorAll("section .row")[2].lastElementChild.click()')
+    ev("n=3;recommend()")
+    p.select_option("#under","0")
+    assert p.locator(".primary").is_disabled()
+    p.select_option("#white","1")
     assert ev('white===1 && under===0')
     assert ev('''Array.from({length:10},(_,i)=>i+3).every(size=>{
       n=size;recommend();start()
@@ -111,3 +114,55 @@ with sync_playwright() as pw:
         assert ev('start();finish(t.groupWins,t.out);handleBack() && !handleBack()')
     assert not errors,errors
     print('Back navigation passed')
+    assert ev('''()=>{
+      for(n=3;n<=12;n++){
+        under=white=-1
+        const options=combinations()
+        if(options.length!==n*(n+1)/2-1)return false
+        for(const [u,w] of options){
+          under=u;white=w;start()
+          if(count(0)<1||count(1)!==u||count(2)!==w||u+w===0)return false
+        }
+      }
+      return true
+    }''')
+    for language in range(3):
+        ev('k=>{lang=k;n=5;names=[];recommend()}',language)
+        p.select_option('#under','4')
+        assert p.locator('.primary').is_disabled()
+        p.select_option('#white','-1')
+        click()
+        assert ev('count(1)===4 && count(2)===0')
+        ev('nextRound();resolveVote(roles.indexOf(1))')
+        assert ev('live')
+        ev('resolveVote(roles.indexOf(0))')
+        assert ev('!live && app.innerText.includes(t.oddWins)')
+        ev('setup()')
+        p.select_option('#under','-1')
+        click()
+        p.fill('#turnName','Élodie')
+        click()
+        click()
+        p.fill('#turnName','ÉLODIE')
+        click()
+        assert ev('!privateView && document.querySelector("#nameError").textContent===t.duplicate')
+        p.fill('#turnName','Tuấn')
+        click()
+        assert ev('teams[1]==="Tuấn" && teams[0]==="Élodie"')
+        ev('nextRound();selection()')
+        assert ev('app.innerText.includes("Tuấn")')
+        ev('finish(t.groupWins,t.out)')
+        click()
+        assert ev('under===-1 && white===-1 && count(0)>0 && count(0)<n && teams[1]==="Tuấn"')
+        assert ev('''()=>{
+          for(const [u,w] of [[-1,2],[2,-1],[-1,-1]]){
+            under=u;white=w
+            for(let j=0;j<20;j++){
+              start()
+              if(!count(0)||count(0)===n||(u>=0&&count(1)!==u)||(w>=0&&count(2)!==w))return false
+            }
+          }
+          return true
+        }''')
+    assert not errors,errors
+    print('Custom roles, random draws and turn names passed')
