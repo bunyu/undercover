@@ -1,8 +1,8 @@
 # Odd Echo
 
-**[Download Odd Echo v1.5 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
+**[Download Odd Echo v1.6 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
 
-Play offline with 3–12 friends on one phone. French is the default language. You can switch to Vietnamese or English on the setup screen. Only your language preference is saved.
+Play offline with 3–12 friends on one phone. French is the default language. You can switch to Vietnamese or English on the setup screen. Language, player names, player count and scores are stored locally on the phone.
 
 ## Install or update
 
@@ -21,19 +21,25 @@ Version 1.3 introduced extra space below the controls for Android navigation but
 3. Give one clue each without saying your word. Discuss and vote aloud.
 4. Select the voted player's name and confirm. If the vote is tied, choose **Tie** for another clue round.
 
-Easy, Normal and Complex each have 180 pairs, ten per theme. The suggested roles reset when the player count changes. Choose a fixed count (including zero) or **Random** independently for Undercover and White Hats. Keep at least one civilian and at least one special role. Random picks uniformly from the valid combinations on each deal, including replays. The displayed civilian range reflects the possible outcomes. Use Recommended to restore the suggested counts.
+Easy, Normal and Complex each have 180 pairs, ten per theme. The suggested roles reset when the player count changes. Set the **Undercover total** first, then choose how many of those players are Mr White. For example, with 7 players, 3 Undercover including 1 Mr White gives 4 civilians, 2 infiltrators with a shared word and 1 Mr White without a word. Either setting can be Random. Each deal picks a valid combination with at least one player on each team.
 
-| Players | Undercover | White Hats |
+| Players | Undercover total | Including Mr White |
 | --- | --- | --- |
 | 3–4 | 1 | 0 |
-| 5–6 | 1 | 1 |
-| 7–10 | 2 | 1 |
-| 11 | 2 | 2 |
-| 12 | 3 | 2 |
+| 5–6 | 2 | 1 |
+| 7–10 | 3 | 1 |
+| 11 | 4 | 2 |
+| 12 | 5 | 2 |
 
-Civilians share one word and all Undercover players share the other. White Hats get no word and never start the first clue round. A voted-out White Hat gets one guess at the civilian word before checking any other win condition. A correct answer wins immediately for that player alone. Matching ignores capitalization, spacing, accents, hyphens and apostrophes. It accepts common English and French plural forms and Vietnamese plural markers.
+Civilians win by eliminating the entire Undercover team. Undercover wins by reaching half the remaining players, counting Mr White. If they start at half or more, they must eliminate all civilians.
 
-Civilians win when all special roles are out. Undercover wins when they reach half the remaining players. If they already start at half or more, they must eliminate all other roles to win. If only White Hats remain, they win together.
+A voted-out Mr White has one immediate guess at the civilian word before any other win condition is checked. A correct answer wins for the entire Undercover team. A wrong answer eliminates that player and the normal win conditions apply.
+
+## Party standings
+
+Everyone on the winning team scores, including eliminated players. Each winning Mr White earns 3 points and every other winning player earns 1. Losing players earn zero. Ending a game early leaves scores unchanged.
+
+The results show points earned and cumulative standings. Scores follow player positions, even when a name changes. Keep the same seating order between games. Before starting a new party, open **Party standings** on the setup screen, select **Reset scores** and confirm. This keeps names and clears all scores.
 
 ## Build
 Use Linux, Java 21, zip and Android build tools 34. Set BUILD_TOOLS to the extracted build-tools directory, ECJ to Eclipse compiler 3.38.0 jar and ANDROID_JAR to the Android SDK platform 35 android.jar. Export KEYSTORE pointing to your own signing keystore and STOREPASS containing its password. Use the same key and store password. Run bash build.sh. A different signing key requires uninstalling the previous build.

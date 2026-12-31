@@ -36,9 +36,9 @@ Thème|Chủ đề|Word pack
 Tous les thèmes|Tất cả chủ đề|All themes
 Distribuer les mots|Chia từ|Deal words
 Choisissez des prénoms différents.|Hãy dùng tên khác nhau.|Use different names.
-Les civils partagent un mot. Les infiltrés ont tous le même mot voisin. Les chapeaux blancs improvisent sans mot. Un chapeau blanc éliminé gagne seul en devinant le mot des civils en un essai.|Dân thường có chung một từ. Các gián điệp cùng nhận một từ khác có liên quan. Mũ trắng không có từ. Khi bị loại, Mũ trắng được đoán từ của dân thường một lần và thắng một mình nếu đoán đúng.|Civilians share a word. Undercover players share a related word. White Hats get no word. A voted-out White Hat gets one guess at the civilian word and wins alone if correct.
+Les civils ont le même mot. Les infiltrés ont un mot voisin, sauf les Mr White qui jouent sans mot. Un Mr White éliminé a un essai pour deviner le mot des civils et faire gagner son équipe.|Dân thường có chung một từ. Gián điệp có từ khác, riêng Mr White cùng đội không có từ. Khi bị loại, Mr White được đoán từ của dân thường một lần để cả đội gián điệp thắng.|Civilians share one word. Undercover players share a related word, except Mr White who gets no word. A voted-out Mr White has one guess at the civilian word to win for the Undercover team.
 À tour de rôle, donnez un indice sans dire votre mot. Discutez et votez à voix haute. Choisissez ensuite le prénom de la personne éliminée. En cas d’égalité, refaites un tour.|Lần lượt đưa ra gợi ý mà không nói từ của mình. Thảo luận và bỏ phiếu công khai, rồi chọn tên người bị loại. Nếu hòa, hãy thêm một lượt gợi ý.|Take turns giving clues without saying your word. Discuss and vote aloud, then select the name of the player voted out. If tied, give another round of clues.
-Les civils gagnent en éliminant les autres rôles. Les infiltrés gagnent dès qu’ils sont au moins aussi nombreux que tous les autres réunis. Sans infiltré, un chapeau blanc encore en jeu gagne si le dernier civil sort.|Dân thường thắng khi loại hết các vai khác. Gián điệp thắng khi số gián điệp ít nhất bằng tổng số người còn lại thuộc các vai khác. Nếu hết gián điệp và dân thường, Mũ trắng còn lại thắng.|Civilians win by removing all other roles. Undercover wins when they equal or outnumber everyone else combined. If only White Hats remain, they win.
+Les civils gagnent en éliminant tous les infiltrés. Les infiltrés gagnent dès qu’ils sont aussi nombreux que les civils. Chaque membre de l’équipe gagnante marque 1 point, même éliminé, sauf les Mr White qui en marquent 3 chacun.|Dân thường thắng khi loại hết gián điệp. Gián điệp thắng khi đông bằng dân thường. Mỗi thành viên đội thắng được 1 điểm, kể cả người đã bị loại, riêng mỗi Mr White được 3 điểm.|Civilians win by removing the entire Undercover team. Undercover wins by matching the civilian count. Everyone on the winning team scores, even if eliminated. Each Mr White gets 3 points and each other winner gets 1.
 Retour|Quay lại|Back
 Mot secret|Từ bí mật|Secret word
 Passe le téléphone à|Chuyển điện thoại cho|Pass the phone to
@@ -67,7 +67,7 @@ Réglages|Cài đặt|Settings
 Quitter la partie ?|Thoát trò chơi?|End this game?
 Continuer|Tiếp tục|Continue
 3 à 12 joueurs|3–12 người chơi|3–12 players
-Chapeaux blancs|Mũ trắng|White Hats
+Mr White|Mr White|Mr White
 Civils|Dân thường|Civilians
 Suggestion|Đề xuất|Recommended
 Difficulté|Độ khó|Difficulty
@@ -75,7 +75,7 @@ Facile|Dễ|Easy
 Normal|Bình thường|Normal
 Complexe|Khó|Complex
 Voir ma carte|Xem thẻ|Show my card
-Chapeau blanc|Mũ trắng|White Hat
+Mr White|Mr White|Mr White
 Tu n’as pas de mot. Écoute les indices et improvise !|Bạn không có từ. Hãy lắng nghe và ứng biến!|You have no word. Listen to the clues and bluff!
 Devine le mot des civils|Đoán từ của dân thường|Guess the civilian word
 Un seul essai. Majuscules, accents et espaces ne comptent pas.|Chỉ đoán một lần. Không phân biệt chữ hoa, dấu và khoảng trắng.|One try. Capitalization, accents and spaces don’t matter.
@@ -87,18 +87,55 @@ Bonne réponse !|Đoán đúng!|Correct guess!
 Sans mot|Không có từ|No word
 Rôles|Vai trò|Roles
 Aléatoire|Ngẫu nhiên|Random
-Il faut au moins un civil et un infiltré ou un chapeau blanc.|Cần ít nhất một dân thường và một gián điệp hoặc Mũ trắng.|Keep at least one civilian and one Undercover or White Hat.
+Le nombre de Mr White ne peut pas dépasser le total des infiltrés.|Số Mr White không thể lớn hơn tổng số gián điệp.|Mr White count cannot exceed the Undercover total.
 Nouveau tirage à chaque partie.|Bốc thăm lại mỗi ván.|Random counts are drawn each game.
 Ton prénom|Tên của bạn|Your name
-Si les infiltrés sont déjà au moins la moitié au départ, ils doivent éliminer tous les autres pour gagner.|Nếu gián điệp chiếm ít nhất một nửa ngay từ đầu, họ phải loại hết các vai khác để thắng.|If Undercover starts with half the players or more, they must eliminate all other roles to win.`.split('\n').map(line=>line.split('|'))
-const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range hats civilians suggest level easy normal complex card hat bluff guess hint answer submit wrong winner correct noWord rolesTitle random invalid redraw yourName majority'.split(' ')
+Si les infiltrés sont déjà au moins la moitié au départ, ils doivent éliminer tous les autres pour gagner.|Nếu gián điệp chiếm ít nhất một nửa ngay từ đầu, họ phải loại hết các vai khác để thắng.|If Undercover starts with half the players or more, they must eliminate all other roles to win.
+Infiltrés au total|Tổng số gián điệp|Undercover total
+Dont Mr White|Trong đó có Mr White|Including Mr White
+Classement|Bảng xếp hạng|Party standings
+Remettre les scores à zéro|Đặt lại điểm|Reset scores
+Effacer tous les points et garder les prénoms ?|Xóa toàn bộ điểm và giữ tên người chơi?|Clear all points and keep player names?
+Aucun point pour le moment.|Chưa có điểm.|No scores yet.
+Chaque place garde ses points, même si le prénom change.|Điểm gắn với vị trí, kể cả khi đổi tên.|Scores stay with each seat when names change.
+Avec un mot|Có từ|With a word`.split('\n').map(line=>line.split('|'))
+const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range hats civilians suggest level easy normal complex card hat bluff guess hint answer submit wrong winner correct noWord rolesTitle random invalid redraw yourName majority total including standings reset erase empty seats withWord'.split(' ')
 const app=document.querySelector('main'),nav=document.querySelector('#nav')
 let lang=0
 try{lang=Number(localStorage.language)||0}catch(e){}
 let t,n=5,names=[],category=0,live=false,privateView=false,teams,roles,words,alive,i,round,bag=[],speaker
-let level=0,under=1,white=1,guessing=null
+let level=0,under=2,white=1,guessing=null
+let scores=[]
+try{
+ const saved=JSON.parse(localStorage.getItem('party16'))
+ if(saved && Array.isArray(saved.scores) && Array.isArray(saved.names) && saved.n>=3 && saved.n<=12){
+   scores=saved.scores;names=saved.names;n=saved.n
+   ;[under,white]=suggested()
+ }
+}catch(e){}
+function saveParty(){
+ try{localStorage.setItem('party16',JSON.stringify({scores,names,n}))}catch(e){}
+}
+function ranking(gains){
+ const order=scores.map((value,k)=>k).sort((a,b)=>scores[b]-scores[a]||a-b)
+ let rank=0
+ const rows=order.map((k,i)=>{
+   if(!i||scores[k]!==scores[order[i-1]])rank=i+1
+   const label=(names[k]||'').trim()||t.player+' '+(k+1)
+   const safe=label.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+   const delta=gains && gains[k]?'<strong>+'+gains[k]+'</strong>':''
+   return '<div class="row standing"><span>'+rank+'. '+safe+'</span>'+delta+'<b>'+scores[k]+'</b></div>'
+ }).join('')
+ return '<section><small>'+t.standings+'</small>'+(rows||'<p>'+t.empty+'</p>')+'</section>'
+}
+function resetParty(){
+ if(!confirm(t.erase))return
+ scores=[]
+ saveParty()
+ setup()
+}
 function suggested(){
- return [n>=12?3:n>=7?2:1,n>=11?2:n>=5?1:0]
+ return [n>=12?5:n>=11?4:n>=7?3:n>=5?2:1,n>=11?2:n>=5?1:0]
 }
 function recommend(){[under,white]=suggested();setup()}
 function count(role){return alive.filter(k=>roles[k]===role).length}
@@ -108,10 +145,10 @@ function stepper(label,value,action,min,max){
 // -1 keeps the choice random across replays. Only the dealt counts change.
 function combinations(){
  const choices=[]
- for(let u=0;u<n;u++){
+ for(let u=1;u<n;u++){
    if(under!==-1 && under!==u)continue
-   for(let w=0;w<n-u;w++){
-     if(u+w>0 && (white===-1 || white===w))choices.push([u,w])
+   for(let w=0;w<=u;w++){
+     if(white===-1 || white===w)choices.push([u,w])
    }
  }
  return choices
@@ -119,6 +156,7 @@ function combinations(){
 function roleInput(label,id,value){
  let options=''
  for(let j=-1;j<n;j++){
+   if(id==='under' && j===0)continue
    options+='<option value="'+j+'" '+(value===j?'selected':'')+'>'+(j===-1?t.random:j)+'</option>'
  }
  return '<label class=row><span>'+label+'</span><select style="width:49%" id="'+id+'">'+options+'</select></label>'
@@ -127,7 +165,7 @@ function updateCounts(){
  under=Number(document.querySelector('#under').value)
  white=Number(document.querySelector('#white').value)
  const choices=combinations()
- const totals=choices.map(([u,w])=>n-u-w)
+ const totals=choices.map(([u])=>n-u)
  const lo=Math.min(...totals),hi=Math.max(...totals)
  document.querySelector('#civil').textContent=t.civilians+' · '+(!choices.length?'—':lo===hi?lo:lo+'–'+hi)
  document.querySelector('#roleHint').textContent=!choices.length?t.invalid:
@@ -158,9 +196,9 @@ function setup(){
  <label class=row>${t.language}<select id=language><option>Français</option><option>Tiếng Việt</option><option>English</option></select></label>
  <section style="margin:12px 0;padding:14px">
  ${stepper(t.players,n,'resizeGame',3,12)}
- ${roleInput(t.odd,'under',under)}
- ${roleInput(t.hats,'white',white)}
- <div class=row><strong id=civil></strong><button style="font-size:14px;padding:10px" onclick="recommend()">${t.suggest} · ${suggested().join(' + ')}</button></div>
+ ${roleInput(t.total,'under',under)}
+ ${roleInput(t.including,'white',white)}
+ <div class=row><strong id=civil></strong><button style="font-size:14px;padding:10px" onclick="recommend()">${t.suggest} · ${suggested().join(' / ')}</button></div>
  <p id=roleHint aria-live="polite" style="font-size:14px"></p>
  <details><summary>${t.names}</summary></details><br><label>${t.level}<select id=difficulty><option>${t.easy}</option><option>${t.normal}</option><option>${t.complex}</option></select></label><label>${t.theme}<select id=pack></select></label></section>`)
  const language=document.querySelector('#language')
@@ -183,6 +221,14 @@ function setup(){
  for(let k of [t.all,...packs.map(p=>p[0][lang])])pack.add(new Option(k))
  pack.selectedIndex=category
  pack.onchange=()=>{category=pack.selectedIndex;bag=[]}
+ const table=document.createElement('details')
+ table.id='standings'
+ table.innerHTML='<summary>'+t.standings+'</summary>'+ranking()+'<p>'+t.seats+'</p><button id="resetScores">'+t.reset+'</button>'
+ app.appendChild(table)
+ table.querySelector('button').onclick=resetParty
+ table.ontoggle=()=>{
+   if(table.open)table.querySelector('section').outerHTML=ranking()
+ }
  button(t.deal,start)
  document.querySelector('#under').onchange=updateCounts
  document.querySelector('#white').onchange=updateCounts
@@ -201,9 +247,9 @@ function start(){
  if(Math.random()<.5)words.reverse()
  alive=teams.map((x,j)=>j);roles=teams.map(()=>0)
  const pool=alive.slice()
- for(let j=0;j<u+w;j++){
+ for(let j=0;j<u;j++){
    const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
-   roles[k]=j<u?1:2
+   roles[k]=j<w?2:1
  }
  guessing=null;round=0;i=0;live=true;handoff()
 }
@@ -271,7 +317,7 @@ function guessScreen(){
    const correct=matches(input.value,words[0],lang)
    const k=guessing
    guessing=null;privateView=false
-   if(correct)finish(nameOf(k)+' · '+t.winner,t.correct)
+   if(correct)finish(t.oddWins,nameOf(k)+' · '+t.correct,true)
    else conclude(k)
  })
  const send=app.lastElementChild
@@ -282,20 +328,24 @@ function guessScreen(){
 function conclude(k){
  const role=[t.civilians,t.odd,t.hat][roles[k]]
  const result=t.out+' · '+nameOf(k)+' ('+role+')'+(roles[k]===2?' · '+t.wrong:'')
- if(!count(1)&&!count(2))return finish(t.groupWins,result)
- const startedAtParity=roles.filter(role=>role===1).length*2>=n
- if(startedAtParity?count(1)===alive.length:count(1)*2>=alive.length)return finish(t.oddWins,result)
- if(count(2)===alive.length)return finish(alive.map(nameOf).join(', ')+' · '+t.winner,result)
+ const remaining=count(1)+count(2)
+ if(!remaining)return finish(t.groupWins,result,false)
+ const startedAtParity=roles.filter(role=>role!==0).length*2>=n
+ if(startedAtParity?remaining===alive.length:remaining*2>=alive.length)return finish(t.oddWins,result,true)
  show(t.round+' '+round,nameOf(k),'<p>'+result+'</p>')
  button(t.next,nextRound)
 }
-function finish(title,result){
+function finish(title,result,underWon=false){
+ if(!live)return
+ const gains=roles.map(role=>(role!==0)===underWon?(role===2?3:1):0)
+ gains.forEach((value,k)=>scores[k]=(scores[k]||0)+value)
+ saveParty()
  live=false
  const list=role=>teams.map((_,k)=>k).filter(k=>roles[k]===role).map(nameOf).join(', ')
- let summary=''
+ let summary=ranking(gains)
  for(let role=0;role<3;role++){
    if(!list(role))continue
-   summary+='<section>'+[t.civilians,t.odd,t.hats][role]+' · <strong>'+(words[role]||t.noWord)+'</strong><p>'+list(role)+'</p></section>'
+   summary+='<section>'+[t.civilians,t.odd+" · "+t.withWord,t.hats][role]+' · <strong>'+(words[role]||t.noWord)+'</strong><p>'+list(role)+'</p></section>'
  }
  show(t.round+' '+round,title,'<p>'+result+'</p>'+summary)
  nav.textContent=t.settings;nav.onclick=setup

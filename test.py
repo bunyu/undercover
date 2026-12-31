@@ -7,7 +7,8 @@ with sync_playwright() as pw:
     p=pw.chromium.launch(executable_path='/usr/bin/chromium').new_page(viewport=dict(width=360,height=740))
     errors=[]
     p.on('pageerror',lambda e: errors.append(e))
-    p.set_content(html)
+    p.route('https://game.test/**',lambda route:route.fulfill(content_type='text/html',body=html))
+    p.goto('https://game.test/')
     p.set_default_timeout(2000)
     ev=p.evaluate
     assert ev('lang===0 && t.rules==="Règles" && labels.length===keys.length')
@@ -26,13 +27,13 @@ with sync_playwright() as pw:
         assert ev('a=>matches(...a)',[guess,target,lang]),guess
     assert ev('!matches("catfish","cat",2) && !matches("car","Carsick",2)')
     ev("n=3;recommend()")
-    p.select_option("#under","0")
+    p.select_option("#white","2")
     assert p.locator(".primary").is_disabled()
     p.select_option("#white","1")
-    assert ev('white===1 && under===0')
+    assert ev('white===1 && under===1')
     assert ev('''Array.from({length:10},(_,i)=>i+3).every(size=>{
       n=size;recommend();start()
-      return count(2)===white && count(1)===under && count(0)>n/2
+      return count(2)===white && count(1)+count(2)===under && count(0)>n/2
     })''')
     def click(): ev("document.querySelector('.primary').click()")
     def vote(role):
@@ -121,16 +122,17 @@ with sync_playwright() as pw:
         if(options.length!==n*(n+1)/2-1)return false
         for(const [u,w] of options){
           under=u;white=w;start()
-          if(count(0)<1||count(1)!==u||count(2)!==w||u+w===0)return false
+          if(count(0)<1||count(1)!==u-w||count(2)!==w||u+w===0)return false
         }
       }
       return true
     }''')
     for language in range(3):
         ev('k=>{lang=k;n=5;names=[];recommend()}',language)
-        p.select_option('#under','4')
+        p.select_option('#white','4')
         assert p.locator('.primary').is_disabled()
-        p.select_option('#white','-1')
+        p.select_option('#white','0')
+        p.select_option("#under","4")
         click()
         assert ev('count(1)===4 && count(2)===0')
         ev('nextRound();resolveVote(roles.indexOf(1))')
@@ -139,6 +141,7 @@ with sync_playwright() as pw:
         assert ev('!live && app.innerText.includes(t.oddWins)')
         ev('setup()')
         p.select_option('#under','-1')
+        p.select_option("#white","-1")
         click()
         p.fill('#turnName','Élodie')
         click()
@@ -159,10 +162,42 @@ with sync_playwright() as pw:
             under=u;white=w
             for(let j=0;j<20;j++){
               start()
-              if(!count(0)||count(0)===n||(u>=0&&count(1)!==u)||(w>=0&&count(2)!==w))return false
+              if(!count(0)||count(0)===n||(u>=0&&count(1)+count(2)!==u)||(w>=0&&count(2)!==w))return false
             }
           }
           return true
         }''')
     assert not errors,errors
     print('Custom roles, random draws and turn names passed')
+    for language in range(3):
+        ev('k=>{lang=k;n=5;under=2;white=1;scores=[];names=["Minh","Ana","Zoé","Lin","Sam"];setup()}',language)
+        click()
+        assert ev('count(0)===3 && count(1)===1 && count(2)===1')
+        ev('roles=[0,1,2,0,0];nextRound();resolveVote(0)')
+        assert ev('JSON.stringify(scores)==="[0,1,3,0,0]" && document.querySelector(".standing").textContent.includes("Zoé")')
+        click()
+        ev('roles=[0,1,2,0,0];nextRound();resolveVote(2);guessScreen()')
+        p.fill('#answer',ev('words[0]'))
+        click()
+        assert ev('JSON.stringify(scores)==="[0,2,6,0,0]"')
+        click()
+        ev('roles=[0,1,2,0,0];nextRound();resolveVote(2);guessScreen()')
+        p.fill('#answer','xyz')
+        click()
+        assert ev('live && scores[2]===6')
+        ev('nextRound();resolveVote(1)')
+        assert ev('JSON.stringify(scores)==="[1,2,6,1,1]"')
+        ev('setup()')
+        p.click('#standings summary')
+        p.once('dialog',lambda d:d.dismiss())
+        p.click('#resetScores')
+        assert ev('scores[2]===6')
+        p.once('dialog',lambda d:d.accept())
+        p.click('#resetScores')
+        assert ev('scores.length===0 && names[2]==="Zoé"')
+    assert not errors,errors
+    print('Team wins, ranking, replay, cancel and reset passed')
+    ev('start();roles=[0,1,2,0,0];nextRound();resolveVote(0)')
+    p.reload()
+    assert ev('scores[2]===3 && names[2]==="Zoé"')
+    print('Local persistence passed')
