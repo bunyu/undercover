@@ -12,13 +12,15 @@ with sync_playwright() as pw:
     p.set_default_timeout(2000)
     ev=p.evaluate
     assert ev('lang===0 && t.rules==="Règles" && labels.length===keys.length')
-    assert ev('''[0,1,2].every(l=>deck(0,l).length===180 &&
-        packs.every((_,j)=>deck(j+1,l).length===10 &&
+    assert ev('''[0,1,2].every(l=>deck(0,l).length===[827,829,877][l] &&
+        packs.every((_,j)=>deck(j+1,l).length>=10 &&
         deck(j+1,l).every(row=>row.length===3 && row.every((pair,k)=>{
           const a=pair.split('/')
-          return a.length===2 && !matches(a[0],a[1],k) && !matches(a[1],a[0],k)
+          return a.length===2 && a.every(x=>x.trim() && !x.includes("undefined") && matches(x,x,k)) && !matches(a[0],a[1],k) && !matches(a[1],a[0],k)
         }))))''')
+    assert ev('packs.length===39')
     for guess, target, lang in [
+        ('dessiner des chevaux','Dessiner un cheval',0),('draw horses','Draw a horse',2),
         (' CHEVAUX ','Cheval',0),('JEUX DECONSTRUCTION','Jeu de construction',0),
         ('ECOLES','École',0),('panneaux solaires','Panneau solaire',0),
         ('ca chep','Cá chép',1),('những con mèo','Con mèo',1),
@@ -89,7 +91,7 @@ with sync_playwright() as pw:
         print(language,'passed')
     assert not errors,errors
     for language in range(3):
-        assert ev('k=>new Set([0,1,2].flatMap(l=>deck(0,l).flatMap(r=>r[k].toLowerCase().split("/")))).size',language)==1080
+        assert ev('k=>new Set([0,1,2].flatMap(l=>deck(0,l).flatMap(r=>r[k].toLowerCase().split("/")))).size',language)==5066
         for width,height in [(320,568),(360,740),(740,360)]:
             p.set_viewport_size(dict(width=width,height=height))
             ev('k=>{lang=k;category=18;level=2;bag=[];n=12;recommend()}',language)

@@ -1,6 +1,6 @@
 # Odd Echo
 
-**[Download Odd Echo v1.6 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
+**[Download Odd Echo v1.7 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
 
 Play offline with 3–12 friends on one phone. French is the default language. You can switch to Vietnamese or English on the setup screen. Language, player names, player count and scores are stored locally on the phone.
 
@@ -12,7 +12,7 @@ Play offline with 3–12 friends on one phone. French is the default language. Y
 
 On the setup screen, press Android Back to exit. From rules or results, Back returns to setup. During a game, Back hides private information and asks whether to end the game. Press Back again to dismiss the prompt.
 
-Version 1.3 introduced extra space below the controls for Android navigation buttons. It includes 18 themes with 540 pairs and 1,080 distinct words and phrases per language.
+Version 1.7 includes 39 themes and 2,533 pairs in each language. The 5,066 distinct answers include the original 1,080 entries, 566 country, region and discovery terms, and 3,420 short phrases built from translated patterns. Select one of the first 18 themes for the original vocabulary. The new phrase themes start at Market day.
 
 ## How to play
 
@@ -21,7 +21,7 @@ Version 1.3 introduced extra space below the controls for Android navigation but
 3. Give one clue each without saying your word. Discuss and vote aloud.
 4. Select the voted player's name and confirm. If the vote is tied, choose **Tie** for another clue round.
 
-Easy, Normal and Complex each have 180 pairs, ten per theme. The suggested roles reset when the player count changes. Set the **Undercover total** first, then choose how many of those players are Mr White. For example, with 7 players, 3 Undercover including 1 Mr White gives 4 civilians, 2 infiltrators with a shared word and 1 Mr White without a word. Either setting can be Random. Each deal picks a valid combination with at least one player on each team.
+Easy has 827 pairs, Normal has 829 and Complex has 877. The suggested roles reset when the player count changes. Set the **Undercover total** first, then choose how many of those players are Mr White. For example, with 7 players, 3 Undercover including 1 Mr White gives 4 civilians, 2 infiltrators with a shared word and 1 Mr White without a word. Either setting can be Random. Each deal picks a valid combination with at least one player on each team.
 
 | Players | Undercover total | Including Mr White |
 | --- | --- | --- |
@@ -46,3 +46,7 @@ Use Linux, Java 21, zip and Android build tools 34. Set BUILD_TOOLS to the extra
 
 ## Test
 Open assets/index.html in a modern browser or run python test.py after building the APK with Playwright installed and /usr/bin/chromium installed.
+
+## Vocabulary credits
+
+Country, region and discovery names are adapted from [Unicode CLDR 47](https://cldr.unicode.org/), using the French, Vietnamese and English territory names and emoji annotations. The [Unicode License v3](assets/UNICODE-LICENSE.txt) is included in the APK. All vocabulary works offline.

@@ -210,6 +210,7 @@ function deck(category,level){
  const rows=[]
  packs.forEach((pack,index)=>{
    if(category && category!==index+1)return
+   if(pack.tiers){rows.push(...pack.tiers[level]);return}
    if(level===2)rows.push(...advanced[index])
    else rows.push(...pack.filter((row,j)=>j && easyRows[index].includes(j)===(level===0)))
  })
@@ -251,7 +252,15 @@ function forms(word,language){
 }
 function matches(guess,target,language){
  const answer=clean(guess)
- return !!answer && forms(target,language).some(form=>clean(form)===answer)
+ if(!answer)return false
+ if(forms(target,language).some(form=>clean(form)===answer))return true
+ // Allow "draw horses" for "draw a horse" and "dessiner des chevaux".
+ if(language===1)return false
+ const parts=target.match(language===0?/^(.+?) (?:un|une|des) (.+)$/i:/^(.+?) (?:a|an) (.+)$/i)
+ if(!parts)return false
+ const articles=language===0?['','des ']:['']
+ return forms(parts[2],language).some(noun=>articles.some(article=>
+   clean(parts[1]+article+noun)===answer))
 }
 
 // Additional themes. Each group of three lines is one difficulty, in FR, VI, EN order.
@@ -397,3 +406,477 @@ for(const block of extraThemes.split('\n\n')){
  easyRows.push(tiers[0].map((_,i)=>i+1))
  advanced.push(tiers[2])
 }
+
+// Additional named decks use explicit difficulty lists.
+function addTheme(title,tiers){
+ const pack=[title]
+ pack.tiers=tiers
+ packs.push(pack)
+}
+// Localized names adapted from Unicode CLDR 47. See UNICODE-LICENSE.txt.
+addTheme(["Pays et régions", "Quốc gia và vùng miền", "Countries and regions"],[
+[
+["France/Italie", "Pháp/Italy", "France/Italy"],
+["Espagne/Portugal", "Tây Ban Nha/Bồ Đào Nha", "Spain/Portugal"],
+["Royaume-Uni/Irlande", "Vương quốc Anh/Ireland", "United Kingdom/Ireland"],
+["États-Unis/Canada", "Hoa Kỳ/Canada", "United States/Canada"],
+["Japon/Chine", "Nhật Bản/Trung Quốc", "Japan/China"],
+["Viêt Nam/Thaïlande", "Việt Nam/Thái Lan", "Vietnam/Thailand"],
+["Australie/Nouvelle-Zélande", "Australia/New Zealand", "Australia/New Zealand"],
+["Allemagne/Autriche", "Đức/Áo", "Germany/Austria"],
+["Inde/Pakistan", "Ấn Độ/Pakistan", "India/Pakistan"],
+["Brésil/Argentine", "Brazil/Argentina", "Brazil/Argentina"],
+["Corée du Sud/Corée du Nord", "Hàn Quốc/Triều Tiên", "South Korea/North Korea"],
+["Belgique/Pays-Bas", "Bỉ/Hà Lan", "Belgium/Netherlands"],
+["Suisse/Luxembourg", "Thụy Sĩ/Luxembourg", "Switzerland/Luxembourg"],
+["Égypte/Maroc", "Ai Cập/Ma-rốc", "Egypt/Morocco"],
+["Mexique/Cuba", "Mexico/Cuba", "Mexico/Cuba"],
+["Suède/Norvège", "Thụy Điển/Na Uy", "Sweden/Norway"],
+["Danemark/Finlande", "Đan Mạch/Phần Lan", "Denmark/Finland"],
+["Indonésie/Malaisie", "Indonesia/Malaysia", "Indonesia/Malaysia"],
+["Grèce/Turquie", "Hy Lạp/Thổ Nhĩ Kỳ", "Greece/Türkiye"],
+["Russie/Ukraine", "Nga/Ukraina", "Russia/Ukraine"],
+],
+[
+["Cambodge/Laos", "Campuchia/Lào", "Cambodia/Laos"],
+["Philippines/Singapour", "Philippines/Singapore", "Philippines/Singapore"],
+["Népal/Bhoutan", "Nepal/Bhutan", "Nepal/Bhutan"],
+["Taïwan/R.A.S. chinoise de Hong Kong", "Đài Loan/Đặc khu Hành chính Hồng Kông, Trung Quốc", "Taiwan/Hong Kong SAR China"],
+["Bangladesh/Sri Lanka", "Bangladesh/Sri Lanka", "Bangladesh/Sri Lanka"],
+["Myanmar (Birmanie)/Mongolie", "Myanmar (Miến Điện)/Mông Cổ", "Myanmar (Burma)/Mongolia"],
+["Iran/Irak", "Iran/Iraq", "Iran/Iraq"],
+["Arabie saoudite/Émirats arabes unis", "Ả Rập Xê-út/Các Tiểu Vương quốc Ả Rập Thống nhất", "Saudi Arabia/United Arab Emirates"],
+["Israël/Jordanie", "Israel/Jordan", "Israel/Jordan"],
+["Qatar/Koweït", "Qatar/Kuwait", "Qatar/Kuwait"],
+["Syrie/Liban", "Syria/Li-băng", "Syria/Lebanon"],
+["Chypre/Malte", "Síp/Malta", "Cyprus/Malta"],
+["Islande/Groenland", "Iceland/Greenland", "Iceland/Greenland"],
+["Pologne/Tchéquie", "Ba Lan/Séc", "Poland/Czechia"],
+["Hongrie/Roumanie", "Hungary/Romania", "Hungary/Romania"],
+["Bulgarie/Serbie", "Bulgaria/Serbia", "Bulgaria/Serbia"],
+["Croatie/Slovénie", "Croatia/Slovenia", "Croatia/Slovenia"],
+["Slovaquie/Albanie", "Slovakia/Albania", "Slovakia/Albania"],
+["Lettonie/Lituanie", "Latvia/Litva", "Latvia/Lithuania"],
+["Estonie/Biélorussie", "Estonia/Belarus", "Estonia/Belarus"],
+["Géorgie/Arménie", "Georgia/Armenia", "Georgia/Armenia"],
+["Azerbaïdjan/Kazakhstan", "Azerbaijan/Kazakhstan", "Azerbaijan/Kazakhstan"],
+["Ouzbékistan/Afrique du Sud", "Uzbekistan/Nam Phi", "Uzbekistan/South Africa"],
+["Kenya/Tunisie", "Kenya/Tunisia", "Kenya/Tunisia"],
+["Algérie/Sénégal", "Algeria/Senegal", "Algeria/Senegal"],
+["Mali/Nigeria", "Mali/Nigeria", "Mali/Nigeria"],
+["Ghana/Pérou", "Ghana/Peru", "Ghana/Peru"],
+["Bolivie/Colombie", "Bolivia/Colombia", "Bolivia/Colombia"],
+["Venezuela/Chili", "Venezuela/Chile", "Venezuela/Chile"],
+["Uruguay/Panama", "Uruguay/Panama", "Uruguay/Panama"],
+["Costa Rica/Jamaïque", "Costa Rica/Jamaica", "Costa Rica/Jamaica"],
+],
+[
+["Éthiopie/Somalie", "Ethiopia/Somalia", "Ethiopia/Somalia"],
+["Soudan/Soudan du Sud", "Sudan/Nam Sudan", "Sudan/South Sudan"],
+["Tanzanie/Ouganda", "Tanzania/Uganda", "Tanzania/Uganda"],
+["Zambie/Zimbabwe", "Zambia/Zimbabwe", "Zambia/Zimbabwe"],
+["Mozambique/Angola", "Mozambique/Angola", "Mozambique/Angola"],
+["Namibie/Botswana", "Namibia/Botswana", "Namibia/Botswana"],
+["Madagascar/Maurice", "Madagascar/Mauritius", "Madagascar/Mauritius"],
+["Rwanda/Burundi", "Rwanda/Burundi", "Rwanda/Burundi"],
+["Congo-Brazzaville/Congo-Kinshasa", "Congo - Brazzaville/Congo - Kinshasa", "Congo - Brazzaville/Congo - Kinshasa"],
+["Cameroun/Gabon", "Cameroon/Gabon", "Cameroon/Gabon"],
+["Guinée/Guinée-Bissau", "Guinea/Guinea-Bissau", "Guinea/Guinea-Bissau"],
+["Burkina Faso/Niger", "Burkina Faso/Niger", "Burkina Faso/Niger"],
+["Gambie/Sierra Leone", "Gambia/Sierra Leone", "Gambia/Sierra Leone"],
+["Liberia/Côte d’Ivoire", "Liberia/Côte d’Ivoire", "Liberia/Côte d’Ivoire"],
+["Tchad/République centrafricaine", "Chad/Cộng hòa Trung Phi", "Chad/Central African Republic"],
+["Libye/Mauritanie", "Libya/Mauritania", "Libya/Mauritania"],
+["Djibouti/Érythrée", "Djibouti/Eritrea", "Djibouti/Eritrea"],
+["Bénin/Togo", "Benin/Togo", "Benin/Togo"],
+["Cap-Vert/Seychelles", "Cape Verde/Seychelles", "Cape Verde/Seychelles"],
+["Comores/Lesotho", "Comoros/Lesotho", "Comoros/Lesotho"],
+["Eswatini/Guinée équatoriale", "Eswatini/Guinea Xích Đạo", "Eswatini/Equatorial Guinea"],
+["Sao Tomé-et-Principe/Sahara occidental", "São Tomé và Príncipe/Tây Sahara", "São Tomé & Príncipe/Western Sahara"],
+["Yémen/Oman", "Yemen/Oman", "Yemen/Oman"],
+["Bahreïn/Afghanistan", "Bahrain/Afghanistan", "Bahrain/Afghanistan"],
+["Tadjikistan/Turkménistan", "Tajikistan/Turkmenistan", "Tajikistan/Turkmenistan"],
+["Kirghizstan/Maldives", "Kyrgyzstan/Maldives", "Kyrgyzstan/Maldives"],
+["Brunei/Timor oriental", "Brunei/Timor-Leste", "Brunei/Timor-Leste"],
+["Papouasie-Nouvelle-Guinée/Fidji", "Papua New Guinea/Fiji", "Papua New Guinea/Fiji"],
+["Samoa/Tonga", "Samoa/Tonga", "Samoa/Tonga"],
+["Îles Salomon/Vanuatu", "Quần đảo Solomon/Vanuatu", "Solomon Islands/Vanuatu"],
+["Micronésie/Îles Marshall", "Micronesia/Quần đảo Marshall", "Micronesia/Marshall Islands"],
+["Palaos/Kiribati", "Palau/Kiribati", "Palau/Kiribati"],
+["Tuvalu/Nauru", "Tuvalu/Nauru", "Tuvalu/Nauru"],
+["Moldavie/Macédoine du Nord", "Moldova/Bắc Macedonia", "Moldova/North Macedonia"],
+["Bosnie-Herzégovine/Monténégro", "Bosnia và Herzegovina/Montenegro", "Bosnia & Herzegovina/Montenegro"],
+["Monaco/Andorre", "Monaco/Andorra", "Monaco/Andorra"],
+["Saint-Marin/État de la Cité du Vatican", "San Marino/Thành Vatican", "San Marino/Vatican City"],
+["Liechtenstein/Paraguay", "Liechtenstein/Paraguay", "Liechtenstein/Paraguay"],
+["Équateur/Guyana", "Ecuador/Guyana", "Ecuador/Guyana"],
+["Suriname/Guatemala", "Suriname/Guatemala", "Suriname/Guatemala"],
+["Honduras/Salvador", "Honduras/El Salvador", "Honduras/El Salvador"],
+["Nicaragua/Belize", "Nicaragua/Belize", "Nicaragua/Belize"],
+["République dominicaine/Bahamas", "Cộng hòa Dominica/Bahamas", "Dominican Republic/Bahamas"],
+["Trinité-et-Tobago/Barbade", "Trinidad và Tobago/Barbados", "Trinidad & Tobago/Barbados"],
+["Sainte-Lucie/Grenade", "St. Lucia/Grenada", "St. Lucia/Grenada"],
+["Antigua-et-Barbuda/Dominique", "Antigua và Barbuda/Dominica", "Antigua & Barbuda/Dominica"],
+],
+])
+addTheme(["Découvertes", "Khám phá", "Discoveries"],[
+[
+["Tête de chien/Tête de chat", "Mặt cún/Mặt mèo", "Dog face/Cat face"],
+["Tête de souris/Tête de lapin", "Mặt chuột/Mặt thỏ", "Mouse face/Rabbit face"],
+["Koala/Tête de tigre", "Gấu túi/Mặt hổ", "Koala/Tiger face"],
+["Tête de vache/Tête de cochon", "Mặt bò/Mặt lợn", "Cow face/Pig face"],
+["Tête de singe/Singe ne rien voir", "Mặt khỉ/Khỉ không nhìn điều xấu", "Monkey face/See-no-evil monkey"],
+["Poussin/Poussin qui éclôt", "Gà con/Gà mới nở", "Baby chick/Hatching chick"],
+["Sanglier/Tête de cheval", "Lợn rừng/Mặt ngựa", "Boar/Horse face"],
+["Scarabée/Mouche", "Bọ cánh cứng/Con ruồi", "Beetle/Fly"],
+["Lombric/Moustique", "Giun/Con muỗi", "Worm/Mosquito"],
+["Araignée/Toile d’araignée", "Nhện/Mạng nhện", "Spider/Spider web"],
+["Tortue/Serpent", "Rùa/Rắn", "Turtle/Snake"],
+["Lézard/T-Rex", "Thằn lằn/Khủng long bạo chúa", "Lizard/T-Rex"],
+["Poisson-lune/Poisson tropical", "Cá nóc/Cá nhiệt đới", "Blowfish/Tropical fish"],
+["Poisson/Baleine soufflant par son évent", "Cá/Cá voi đang phun nước", "Fish/Spouting whale"],
+["Mammouth/Hippopotame", "Voi ma mút/Hà mã", "Mammoth/Hippopotamus"],
+["Rhinocéros/Dromadaire", "Tê giác/Lạc đà", "Rhinoceros/Camel"],
+["Chameau/Kangourou", "Lạc đà hai bướu/Chuột túi", "Two-hump camel/Kangaroo"],
+["Bison/Bœuf", "Bò rừng/Bò đực", "Bison/Ox"],
+["Buffle/Cochon", "Trâu nước/Lợn", "Water buffalo/Pig"],
+["Bélier/Lama", "Cừu đực/Lạc đà không bướu", "Ram/Llama"],
+["Cerf/Caniche", "Hươu/Chó xù", "Deer/Poodle"],
+["Dindon/Dodo", "Gà tây/Chim cưu", "Turkey/Dodo"],
+["Paon/Perroquet", "Con công/Con vẹt", "Peacock/Parrot"],
+["Cygne/Flamant", "Thiên nga/Hồng hạc", "Swan/Flamingo"],
+["Blaireau/Castor", "Con lửng/Hải ly", "Badger/Beaver"],
+["Loutre/Paresseux", "Rái cá/Con lười", "Otter/Sloth"],
+["Coquille en spirale/Plume", "Vỏ xoắn ốc/Lông chim", "Spiral shell/Feather"],
+["Pomme verte/Myrtilles", "Táo xanh/Quả việt quất", "Green apple/Blueberries"],
+["Kiwi/Olive", "Quả kiwi/Ôliu", "Kiwi fruit/Olive"],
+["Noix de coco/Aubergine", "Dừa/Cà tím", "Coconut/Eggplant"],
+["Pomme de terre/Épi de maïs", "Khoai tây/Bắp ngô", "Potato/Ear of corn"],
+["Piment rouge/Poivron", "Quả ớt/Ớt chuông", "Hot pepper/Bell pepper"],
+["Brocoli/Ail", "Xúp lơ xanh/Tỏi", "Broccoli/Garlic"],
+["Oignon/Cacahuètes", "Hành/Đậu phộng", "Onion/Peanuts"],
+["Châtaigne/Cosse de petits pois", "Hạt dẻ/Đậu Hà Lan", "Chestnut/Pea pod"],
+["Racine de gingembre/Haricots", "Củ gừng/Hạt đậu", "Ginger root/Beans"],
+["Bagel/Bretzel", "Bánh mỳ vòng/Bánh quy xoắn", "Bagel/Pretzel"],
+["Part de fromage/Viande sur un os", "Miếng pho mát/Thịt bám xương", "Cheese wedge/Meat on bone"],
+["Cuisse de poulet/Morceau de viande", "Đùi gia cầm/Tảng thịt", "Poultry leg/Cut of meat"],
+["Lard/Tamal", "Thịt xông khói/Bánh tamale", "Bacon/Tamale"],
+["Plat mitonné/Marmite", "Chảo thức ăn nông/Nồi thức ăn", "Shallow pan of food/Pot of food"],
+["Bol avec cuillère/Salade verte", "Bát và thìa/Salad rau xanh", "Bowl with spoon/Green salad"],
+["Pop-corn/Sel", "Bỏng ngô/Muối", "Popcorn/Salt"],
+["Aliments en conserve/Boîte déjeuner", "Thực phẩm đóng hộp/Hộp cơm bento", "Canned food/Bento box"],
+["Galette de riz/Boulette de riz", "Bánh gạo/Cơm nắm", "Rice cracker/Rice ball"],
+["Bol de riz/Riz au curry", "Cơm/Cơm cà ri", "Cooked rice/Curry rice"],
+["Bol fumant/Patate douce", "Bát mì/Khoai lang nướng", "Steaming bowl/Roasted sweet potato"],
+["Brochette de poisson/Beignet de crevette", "Món oden/Tôm chiên", "Oden/Fried shrimp"],
+["Croquette de poisson/Boulette de pâte", "Bánh cá có hình xoắn/Bánh bao", "Fish cake with swirl/Dumpling"],
+["Biscuit chinois/Boîte à emporter", "Bánh quy may mắn/Hộp đựng đồ ăn mang đi", "Fortune cookie/Takeout box"],
+["Gâteau d’anniversaire/Cupcake", "Bánh sinh nhật/Bánh nướng nhỏ", "Birthday cake/Cupcake"],
+["Tarte/Barre chocolatée", "Bánh nướng/Thanh sô cô la", "Pie/Chocolate bar"],
+["Sucette/Crème renversée", "Kẹo mút/Bánh trứng", "Lollipop/Custard"],
+["Pot de miel/Biberon", "Hũ mật ong/Bình sữa trẻ em", "Honey pot/Baby bottle"],
+["Verre de lait/Boisson chaude", "Cốc sữa/Đồ uống nóng", "Glass of milk/Hot beverage"],
+["Théière/Tasse", "Ấm trà/Tách trà không có quai", "Teapot/Teacup without handle"],
+["Briquette de jus/Gobelet avec paille", "Hộp đồ uống/Cốc và ống hút", "Beverage box/Cup with straw"],
+],
+[
+["TGV/Train à grande vitesse", "Tàu cao tốc/Tàu viên đạn", "High-speed train/Bullet train"],
+["Métro léger/Monorail", "Tàu điện nhẹ/Đường một ray", "Light rail/Monorail"],
+["Train de montagne/Wagon de tramway", "Đường ray leo núi/Tàu điện", "Mountain railway/Tram car"],
+["Bus de face/Trolleybus", "Xe buýt đang tới/Ô tô điện", "Oncoming bus/Trolleybus"],
+["Minibus/Ambulance", "Xe buýt nhỏ/Xe cứu thương", "Minibus/Ambulance"],
+["Camion de pompier/Voiture de police", "Xe cứu hỏa/Xe cảnh sát", "Fire engine/Police car"],
+["Véhicule utilitaire sport/Pick-up", "Xe thể thao đa dụng/Xe bán tải", "Sport utility vehicle/Pickup truck"],
+["Camion de livraison/Semi-remorque", "Xe tải giao hàng/Đầu kéo rơ-moóc", "Delivery truck/Articulated lorry"],
+["Tracteur/Voiture de course", "Máy kéo/Xe đua", "Tractor/Racing car"],
+["Autoroute/Voie ferrée", "Đường cao tốc/Đường ray", "Motorway/Railway track"],
+["Pompe à essence/Gyrophare", "Bơm nhiên liệu/Đèn xe cảnh sát", "Fuel pump/Police car light"],
+["Feu tricolore horizontal/Feu tricolore vertical", "Đèn giao thông ngang/Đèn giao thông dọc", "Horizontal traffic light/Vertical traffic light"],
+["Paquebot/Bateau à moteur", "Tàu chở khách/Thuyền máy", "Passenger ship/Motor boat"],
+["Petit avion/Avion au décollage", "Máy bay nhỏ/Máy bay khởi hành", "Small airplane/Airplane departure"],
+["Avion à l’atterrissage/Parachute", "Máy bay đến nơi/Dù", "Airplane arrival/Parachute"],
+["Globe tourné sur les Amériques/Globe tourné sur l’Asie et l’Australie", "Địa cầu thể hiện Châu Mỹ/Địa cầu thể hiện Châu Á-Châu Úc", "Globe showing Americas/Globe showing Asia-Australia"],
+["Mont Fuji/Camping", "Núi Phú Sĩ/Cắm trại", "Mount fuji/Camping"],
+["Plage avec parasol/Île déserte", "Bãi biển với chiếc ô/Đảo hoang", "Beach with umbrella/Desert island"],
+["Parc national/Monument classique", "Công viên quốc gia/Tòa nhà cổ điển", "National park/Classical building"],
+["Construction d’un bâtiment/Brique", "Công trường xây dựng/Gạch", "Building construction/Brick"],
+["Bois/Hutte", "Gỗ/Túp lều", "Wood/Hut"],
+["Maisons/Maison abandonnée", "Những ngôi nhà/Ngôi nhà bỏ hoang", "Houses/Derelict house"],
+["Maison avec jardin/Immeuble de bureaux", "Nhà có vườn/Tòa nhà văn phòng", "House with garden/Office building"],
+["Bureau de poste japonais/Hôpital", "Bưu điện Nhật Bản/Bệnh viện", "Japanese post office/Hospital"],
+["Banque/Supérette", "Ngân hàng/Cửa hàng tiện lợi", "Bank/Convenience store"],
+["Grand magasin/Usine", "Cửa hàng bách hóa/Nhà máy", "Department store/Factory"],
+["Château japonais/Tour de Tokyo", "Lâu đài Nhật Bản/Tháp Tokyo", "Japanese castle/Tokyo tower"],
+["Nuit étoilée/Ville", "Đêm có sao/Khung cảnh thành phố", "Night with stars/Cityscape"],
+["Soleil levant derrière les montagnes/Soleil levant", "Bình minh trên núi/Bình minh", "Sunrise over mountains/Sunrise"],
+["Ville au crépuscule/Coucher de soleil", "Khung cảnh thành phố lúc chạng vạng/Hoàng hôn", "Cityscape at dusk/Sunset"],
+["Pont de nuit/Cheval de manège", "Cây cầu về đêm/Ngựa đu quay", "Bridge at night/Carousel horse"],
+["Grande roue/Montagnes russes", "Vòng đu quay/Tàu lượn siêu tốc", "Ferris wheel/Roller coaster"],
+["Lune croissante/Premier quartier de lune", "Trăng lưỡi liềm đầu tháng/Trăng thượng huyền", "Waxing crescent moon/First quarter moon"],
+["Lune gibbeuse croissante/Pleine lune", "Trăng khuyết/Trăng tròn", "Waxing gibbous moon/Full moon"],
+["Lune gibbeuse décroissante/Dernier quartier de lune", "Trăng khuyết cuối tháng/Trăng hạ huyền", "Waning gibbous moon/Last quarter moon"],
+["Lune décroissante/Croissant de lune", "Trăng lưỡi liềm cuối tháng/Trăng lưỡi liềm", "Waning crescent moon/Crescent moon"],
+["Nouvelle lune avec visage/Premier quartier de lune avec visage", "Mặt trăng non/Trăng thượng huyền hình mặt người", "New moon face/First quarter moon face"],
+["Dernier quartier de lune avec visage/Pleine lune avec visage", "Trăng hạ huyền hình mặt người/Khuôn mặt trăng tròn", "Last quarter moon face/Full moon face"],
+["Soleil avec visage/Planète à anneaux", "Mặt trời có hình mặt người/Hành tinh có vành đai bao quanh", "Sun with face/Ringed planet"],
+["Étoile brillante/Étoile filante", "Ngôi sao lấp lánh/Sao băng", "Glowing star/Shooting star"],
+["Voie lactée/Soleil derrière les nuages", "Dải ngân hà/Mặt trời sau đám mây", "Milky way/Sun behind cloud"],
+["Nuage avec éclair et pluie/Soleil derrière un petit nuage", "Đám mây kèm chớp và mưa/Mặt trời sau đám mây nhỏ", "Cloud with lightning and rain/Sun behind small cloud"],
+["Soleil derrière un gros nuage/Soleil derrière un nuage de pluie", "Mặt trời sau đám mây lớn/Mặt trời sau đám mây mưa", "Sun behind large cloud/Sun behind rain cloud"],
+["Nuage avec pluie/Nuage avec neige", "Mây và mưa/Đám mây với tuyết", "Cloud with rain/Cloud with snow"],
+["Nuage avec éclair/Vent avec visage", "Đám mây với tia chớp/Khuôn mặt gió", "Cloud with lightning/Wind face"],
+["Arc-en-ciel/Parapluie fermé", "Cầu vồng/Ô đã đóng", "Rainbow/Closed umbrella"],
+["Parapluie ouvert/Parapluie avec gouttes de pluie", "Cái ô/Cái ô với những giọt nước mưa", "Umbrella/Umbrella with rain drops"],
+["Bonhomme de neige/Bonhomme de neige sans neige", "Người tuyết/Người tuyết không có tuyết", "Snowman/Snowman without snow"],
+],
+[
+["Citrouille/Sapin de Noël", "Đèn lồng bí ngô/Cây thông noel", "Jack-o-lantern/Christmas tree"],
+["Feu d’artifice/Cierge magique", "Pháo hoa/Pháo bông", "Fireworks/Sparkler"],
+["Pétard/Étincelles", "Pháo/Ánh lấp lánh", "Firecracker/Sparkles"],
+["Cotillons/Confettis", "Pháo giấy buổi tiệc/Bóng hoa giấy", "Party popper/Confetti ball"],
+["Arbre à vœux/Bambou décoratif", "Cây tanabata/Trang trí cây thông", "Tanabata tree/Pine decoration"],
+["Poupées japonaises/Koinobori", "Búp bê Nhật Bản/Cờ cá chép", "Japanese dolls/Carp streamer"],
+["Carillon éolien/Cérémonie de la lune", "Chuông gió/Lễ ngắm trăng", "Wind chime/Moon viewing ceremony"],
+["Ruban/Ruban de mémoire", "Ruy băng/Ruy băng nhắc nhở", "Ribbon/Reminder ribbon"],
+["Médaille sportive/Softball", "Huy chương thể thao/Bóng mềm", "Sports medal/Softball"],
+["Football américain/Disque volant", "Bóng bầu dục Mỹ/Đĩa bay trò chơi", "American football/Flying disc"],
+["Bowling/Hockey sur gazon", "Bowling/Khúc côn cầu trên cỏ", "Bowling/Field hockey"],
+["Hockey sur glace/Crosse", "Khúc côn cầu trên băng/Bóng vợt", "Ice hockey/Lacrosse"],
+["Ping-pong/Gant de boxe", "Bóng bàn/Găng tay quyền anh", "Ping pong/Boxing glove"],
+["Masque de plongée/Maillot de course", "Mặt nạ lặn/Áo chạy bộ", "Diving mask/Running shirt"],
+["Pierre de curling/Dans le mille", "Bi đá trên băng/Trúng đích", "Curling stone/Bullseye"],
+["Yoyo/Boule de billard", "Yo-yo/Bi-a 8 bóng", "Yo-yo/Pool 8 ball"],
+["Boule de cristal/Jeu vidéo", "Quả cầu pha lê/Trò chơi điện tử", "Crystal ball/Video game"],
+["Dés/Pièce de puzzle", "Trò xúc xắc/Ghép hình", "Game die/Puzzle piece"],
+["Ours en peluche/Piñata", "Gấu bông/Piñata", "Teddy bear/Piñata"],
+["Poupées russes/Pion d’échec", "Búp bê matryoshka/Quân tốt", "Nesting dolls/Chess pawn"],
+["Carte Joker/Dragon rouge mahjong", "Quân phăng teo/Mạt chược rồng đỏ", "Joker/Mahjong red dragon"],
+["Cadre avec image/Palette de peinture", "Tranh trong khung/Bảng màu", "Framed picture/Artist palette"],
+["Bobine de fil/Aiguille à coudre", "Sợi chỉ/Kim may", "Thread/Sewing needle"],
+["Fil/Nœud", "Sợi/Nút thắt", "Yarn/Knot"],
+["Lunettes de soleil/Blouse blanche", "Kính râm/Áo phòng thí nghiệm", "Sunglasses/Lab coat"],
+["Gilet de sécurité/Jean", "Áo bảo hộ/Quần bò", "Safety vest/Jeans"],
+["Kimono/Sari", "Kimono/Xari", "Kimono/Sari"],
+["Sac à main/Pochette", "Túi xách/Túi cắp nách", "Handbag/Clutch bag"],
+["Sacs de shopping/Chaussure d’homme", "Túi mua sắm/Giày nam", "Shopping bags/Man’s shoe"],
+["Chaussure de sport/Chaussure de randonnée", "Giày chạy/Giày leo núi", "Running shoe/Hiking boot"],
+["Chaussure plate/Chaussure à talon haut", "Giày bệt/Giày cao gót", "Flat shoe/High-heeled shoe"],
+["Sandale de femme/Chaussons de danse", "Xăng đan nữ/Giày múa balê", "Woman’s sandal/Ballet shoes"],
+["Botte de femme/Chapeau de femme", "Giày bốt nữ/Mũ phụ nữ", "Woman’s boot/Woman’s hat"],
+["Haut de forme/Toque universitaire", "Mũ chóp cao/Mũ tốt nghiệp", "Top hat/Graduation cap"],
+["Casque militaire/Casque de secouriste", "Mũ sắt quân đội/Mũ bảo hiểm của lính cứu hộ", "Military helmet/Rescue worker’s helmet"],
+["Haut-parleur/Porte-voix", "Loa phát thanh/Loa phóng thanh", "Loudspeaker/Megaphone"],
+["Cor postal/Partition", "Kèn bưu chính/Khuông nhạc", "Postal horn/Musical score"],
+["Note de musique/Accordéon", "Nốt nhạc/Phong cầm", "Musical note/Accordion"],
+["Banjo/Djembé", "Đàn banjo/Trống dài", "Banjo/Long drum"],
+["Téléphone portable/Bipeur", "Điện thoại di động/Máy nhắn tin", "Mobile phone/Pager"],
+["Fax/Câble avec fiche électrique", "Máy fax/Phích cắm điện", "Fax machine/Electric plug"],
+["Ordinateur portable/Ordinateur de bureau", "Máy tính xách tay/Máy tính để bàn", "Laptop/Desktop computer"],
+["Boule de commande/Disque d’ordinateur", "Bi xoay/Đĩa máy tính", "Trackball/Computer disk"],
+["Disquette/CD", "Đĩa mềm/Đĩa quang", "Floppy disk/Optical disk"],
+["DVD/Pellicule", "Dvd/Khung hình phim", "Dvd/Film frames"],
+["Projecteur cinématographique/Clap", "Máy chiếu phim/Bảng clapper", "Film projector/Clapper board"],
+["Caméscope/Cassette vidéo", "Máy quay video/Băng video", "Video camera/Videocassette"],
+["Loupe orientée à gauche/Bougie", "Kính phóng đại nghiêng sang trái/Nến", "Magnifying glass tilted left/Candle"],
+["Ampoule/Lampion rouge", "Bóng đèn/Đèn lồng giấy màu đỏ", "Light bulb/Red paper lantern"],
+["Livre fermé/Livre ouvert", "Sách đóng/Sách đang mở", "Closed book/Open book"],
+["Livre vert/Livre bleu", "Sách màu lục/Sách màu lam", "Green book/Blue book"],
+["Livre orange/Carnet de compte", "Sách màu cam/Sổ cái", "Orange book/Ledger"],
+["Page enroulée/Page", "Trang bị quăn/Trang hướng lên trên", "Page with curl/Page facing up"],
+["Journal/Journal roulé", "Báo/Tờ báo được cuộn tròn", "Newspaper/Rolled-up newspaper"],
+["Signets/Marque-page", "Tab dấu trang/Đánh dấu trang", "Bookmark tabs/Bookmark"],
+["Étiquette/Pièce", "Nhãn/Đồng tiền", "Label/Coin"],
+["Carte bancaire/Reçu", "Thẻ tín dụng/Biên nhận", "Credit card/Receipt"],
+["Enveloppe/Colis", "Phong bì/Gói", "Envelope/Package"],
+["Boîte aux lettres fermée drapeau levé/Boîte aux lettres", "Hộp thư được đóng với lá cờ đứng/Hòm thư", "Closed mailbox with raised flag/Postbox"],
+["Stylo plume noir/Stylo plume", "Ngòi bút đen/Bút máy", "Black nib/Fountain pen"],
+["Crayon pastel/Mémo", "Bút sáp màu/Sổ ghi nhớ", "Crayon/Memo"],
+["Porte-documents/Dossier ouvert", "Cặp tài liệu/Thư mục tệp mở", "Briefcase/Open file folder"],
+["Intercalaires/Calendrier", "Dụng cụ chia chỉ mục thẻ/Lịch", "Card index dividers/Calendar"],
+["Éphéméride/Bloc-notes à spirale", "Quyển lịch bloc/Sổ ghi chú gáy xoắn", "Tear-off calendar/Spiral notepad"],
+["Calendrier à spirale/Carnet d’adresses", "Lịch gáy xoắn/Chỉ mục thẻ", "Spiral calendar/Card index"],
+["Graphique en hausse/Graphique en baisse", "Biểu đồ tăng/Biểu đồ giảm", "Chart increasing/Chart decreasing"],
+["Graphiques à barres/Porte-bloc", "Biểu đồ thanh/Bảng ghi nhớ", "Bar chart/Clipboard"],
+["Punaise/Trombone", "Đinh ghim/Kẹp giấy", "Pushpin/Paperclip"],
+["Boîte à dossiers/Meuble à dossiers", "Hộp đựng hồ sơ/Tủ hồ sơ", "Card file box/File cabinet"],
+["Marteau/Hache", "Búa/Rìu", "Hammer/Axe"],
+["Pioche/Marteau et pioche", "Búa chim/Búa và búa chim", "Pick/Hammer and pick"],
+["Marteau et clé à molette/Scie", "Búa và cờ lê/Cưa mộc", "Hammer and wrench/Carpentry saw"],
+["Clé à molette/Tournevis", "Cờ lê/Tua vít", "Wrench/Screwdriver"],
+["Vis et écrou/Roue dentée", "Đai ốc và bu lông/Bánh răng", "Nut and bolt/Gear"],
+["Serre-joint/Balance à poids", "Cái kẹp/Cân thăng bằng", "Clamp/Balance scale"],
+["Chaînes/Boîte à outils", "Dây xích/Hộp dụng cụ", "Chains/Toolbox"],
+["Alambic/Tube à essai", "Bình chưng cất/Ống nghiệm", "Alembic/Test tube"],
+["Stéthoscope/Radiographie", "Ống nghe/X-quang", "Stethoscope/X-ray"],
+["Ventouse/Tapette à souris", "Dụng cụ thông tắc/Bẫy chuột", "Plunger/Mouse trap"],
+["Rasoir/Bouteille de lotion", "Dao cạo/Chai sữa dưỡng da", "Razor/Lotion bottle"],
+["Épingle de sûreté/Rouleau de papier", "Ghim băng/Cuộn giấy", "Safety pin/Roll of paper"],
+],
+])
+// Each line provides aligned French, Vietnamese and English expressions.
+// Pair related subjects with different actions so either part can inspire a clue.
+function scene(block){
+ const [title,...lines]=block.trim().split('\n')
+ const [actions,objects]=[lines.slice(0,3),lines.slice(3)].map(group=>group.map(line=>line.split(',')))
+ const tiers=[[],[],[]]
+ const phrase=(lang,a,o)=>actions[lang][a]+' '+objects[lang][o]
+ for(let a=0;a<9;a++){
+   for(let o=0;o<20;o+=2){
+     const level=Math.floor(a/3),other=level*3+(a+1)%3
+     tiers[level].push([0,1,2].map(l=>phrase(l,a,o)+'/'+phrase(l,other,o+1)))
+   }
+ }
+ addTheme(title.split('|'),tiers)
+}
+const scenes=`Au marché|Đi chợ|Market day
+Acheter,Vendre,Choisir,Peser,Partager,Laver,Découper,Éplucher,Goûter
+Mua,Bán,Chọn,Cân,Chia,Rửa,Cắt,Gọt vỏ,Nếm
+Buy,Sell,Choose,Weigh,Share,Wash,Slice,Peel,Taste
+une pomme,une poire,une pêche,une nectarine,une mangue,une papaye,une orange,une mandarine,un kiwi,une banane,un melon,une pastèque,un concombre,une courgette,une carotte,un radis,une tomate,un poivron,un ananas,un pamplemousse
+táo,lê,đào,xuân đào,xoài,đu đủ,cam,quýt,kiwi,chuối,dưa lưới,dưa hấu,dưa chuột,bí ngòi,cà rốt,củ cải,cà chua,ớt chuông,dứa,bưởi
+an apple,a pear,a peach,a nectarine,a mango,a papaya,an orange,a tangerine,a kiwi,a banana,a melon,a watermelon,a cucumber,a zucchini,a carrot,a radish,a tomato,a bell pepper,a pineapple,a grapefruit
+
+Petits gourmands|Món ngọt|Sweet treats
+Glace,Yaourt,Gâteau,Crêpe,Tarte,Mousse,Soufflé,Macaron,Biscuit
+Kem,Sữa chua,Bánh ngọt,Bánh kếp,Bánh tart,Bánh mousse,Bánh soufflé,Bánh macaron,Bánh quy
+Ice cream with,Yogurt with,Cake with,Crepe with,Tart with,Mousse with,Soufflé with,Macaron with,Cookie with
+au chocolat,au caramel,à la vanille,à la cannelle,à la fraise,à la framboise,au citron,à l’orange,à la noix de coco,à la mangue,à la banane,à l’ananas,à la noisette,à la pistache,au miel,au sirop d’érable,à la pêche,à l’abricot,à la pomme,à la poire
+sô cô la,caramel,vani,quế,dâu tây,mâm xôi,chanh,cam,dừa,xoài,chuối,dứa,hạt phỉ,hạt dẻ cười,mật ong,si rô lá phong,đào,mơ,táo,lê
+chocolate,caramel,vanilla,cinnamon,strawberry,raspberry,lemon,orange,coconut,mango,banana,pineapple,hazelnut,pistachio,honey,maple syrup,peach,apricot,apple,pear
+
+En cuisine|Vào bếp|Cooking
+Préparer,Servir,Manger,Couper,Cuire,Assaisonner,Griller,Mariner,Faire sauter
+Chuẩn bị,Dọn món,Ăn,Thái,Nấu,Nêm,Nướng,Ướp,Xào
+Prepare,Serve,Eat,Cut,Cook,Season,Grill,Marinate,Stir-fry
+du poulet,du canard,du bœuf,du porc,du saumon,du thon,des crevettes,du calmar,des champignons,du tofu,du brocoli,du chou-fleur,des oignons,des poireaux,des aubergines,des courgettes,des carottes,des pommes de terre,des asperges,des haricots verts
+thịt gà,thịt vịt,thịt bò,thịt lợn,cá hồi,cá ngừ,tôm,mực,nấm,đậu phụ,bông cải xanh,súp lơ,hành tây,tỏi tây,cà tím,bí ngòi,cà rốt,khoai tây,măng tây,đậu que
+chicken,duck,beef,pork,salmon,tuna,shrimp,squid,mushrooms,tofu,broccoli,cauliflower,onions,leeks,eggplant,zucchini,carrots,potatoes,asparagus,green beans
+
+Au refuge|Chăm sóc thú|Animal shelter
+Nourrir,Caresser,Brosser,Soigner,Adopter,Photographier,Apprivoiser,Examiner,Recueillir
+Đút ăn cho,Vuốt ve,Chải lông cho,Chăm sóc,Nhận nuôi,Chụp ảnh,Thuần hóa,Khám cho,Cứu giúp
+Feed,Pet,Brush,Care for,Adopt,Photograph,Tame,Examine,Rescue
+un chiot,un chaton,un lapin,un cobaye,un cheval,un poney,un âne,un mulet,une chèvre,un mouton,un veau,un agneau,un lama,un alpaga,un chat persan,un chat siamois,un caniche,un dalmatien,un husky,un berger allemand
+chó con,mèo con,thỏ,chuột lang,ngựa,ngựa nhỏ,lừa,la,dê,cừu,bê,cừu non,lạc đà không bướu,alpaca,mèo Ba Tư,mèo Xiêm,chó xù,chó đốm,chó husky,chó chăn cừu Đức
+a puppy,a kitten,a rabbit,a guinea pig,a horse,a pony,a donkey,a mule,a goat,a sheep,a calf,a lamb,a llama,an alpaca,a Persian cat,a Siamese cat,a poodle,a Dalmatian,a husky,a German shepherd
+
+Safari|Khám phá hoang dã|Safari
+Voir,Imiter,Dessiner,Observer,Filmer,Suivre,Pister,Identifier,Protéger
+Nhìn thấy,Bắt chước,Vẽ,Quan sát,Quay phim,Đi theo,Lần dấu,Nhận diện,Bảo vệ
+See,Imitate,Draw,Observe,Film,Follow,Track,Identify,Protect
+un lion,une lionne,un tigre,une panthère,un gorille,un chimpanzé,un éléphant,un rhinocéros,un zèbre,une girafe,un guépard,un léopard,une gazelle,une antilope,un buffle,un gnou,un chacal,une hyène,un crocodile,un hippopotame
+sư tử đực,sư tử cái,hổ,báo đen,khỉ đột,tinh tinh,voi,tê giác,ngựa vằn,hươu cao cổ,báo săn,báo hoa mai,linh dương gazen,linh dương,trâu rừng,linh dương đầu bò,chó rừng,linh cẩu,cá sấu,hà mã
+a lion,a lioness,a tiger,a panther,a gorilla,a chimpanzee,an elephant,a rhino,a zebra,a giraffe,a cheetah,a leopard,a gazelle,an antelope,a buffalo,a wildebeest,a jackal,a hyena,a crocodile,a hippo
+
+Jardinage|Làm vườn|Gardening
+Planter,Arroser,Cueillir,Cultiver,Offrir,Sentir,Dessiner,Presser,Photographier
+Trồng,Tưới,Hái,Chăm trồng,Tặng,Ngửi,Vẽ,Ép khô,Chụp ảnh
+Plant,Water,Pick,Grow,Give,Smell,Sketch,Press,Photograph
+une rose,une pivoine,une tulipe,une jonquille,une marguerite,un tournesol,un lys,une orchidée,un coquelicot,un bleuet,une violette,une pensée,un œillet,un chrysanthème,une jacinthe,un iris,un dahlia,un souci,une primevère,une anémone
+hoa hồng,hoa mẫu đơn,hoa tulip,hoa thủy tiên,hoa cúc họa mi,hoa hướng dương,hoa ly,hoa lan,hoa anh túc,hoa thanh cúc,hoa violet,hoa păng xê,hoa cẩm chướng,hoa cúc,hoa dạ lan hương,hoa diên vĩ,hoa thược dược,hoa cúc kim tiền,hoa anh thảo,hoa hải quỳ
+a rose,a peony,a tulip,a daffodil,a daisy,a sunflower,a lily,an orchid,a poppy,a cornflower,a violet,a pansy,a carnation,a chrysanthemum,a hyacinth,an iris,a dahlia,a marigold,a primrose,an anemone
+
+Carnet de voyage|Nhật ký du lịch|Travel diary
+Voyage,Séjour,Vacances,Escapade,Excursion,Promenade,Reportage,Exposition,Conférence
+Đi du lịch,Nghỉ lại,Nghỉ hè,Đi chơi,Tham quan,Dạo phố,Làm phóng sự,Xem triển lãm,Dự hội nghị
+Trip to,Stay in,Holiday in,Getaway to,Excursion to,Walk in,News report from,Exhibition in,Conference in
+à Paris,à Lyon,à Londres,à Dublin,à Rome,à Venise,à Madrid,à Barcelone,à Hanoï,à Hué,à Tokyo,à Kyoto,à Séoul,à Pékin,à New York,à Boston,à Sydney,à Melbourne,à Berlin,à Vienne
+ở Paris,ở Lyon,ở Luân Đôn,ở Dublin,ở Rome,ở Venice,ở Madrid,ở Barcelona,ở Hà Nội,ở Huế,ở Tokyo,ở Kyoto,ở Seoul,ở Bắc Kinh,ở New York,ở Boston,ở Sydney,ở Melbourne,ở Berlin,ở Viên
+Paris,Lyon,London,Dublin,Rome,Venice,Madrid,Barcelona,Hanoi,Hue,Tokyo,Kyoto,Seoul,Beijing,New York,Boston,Sydney,Melbourne,Berlin,Vienna
+
+Sorties en famille|Đi chơi cùng gia đình|Family outings
+Jouer,Courir,Danser,Déjeuner,Chanter,Faire un pique-nique,Prendre des photos,Faire du yoga,Organiser une fête
+Chơi,Chạy,Nhảy múa,Ăn trưa,Hát,Dã ngoại,Chụp hình,Tập yoga,Tổ chức tiệc
+Play,Run,Dance,Have lunch,Sing,Have a picnic,Take photos,Do yoga,Throw a party
+dans le jardin,dans la cour,au parc,sur la pelouse,à la plage,au bord du lac,à la campagne,à la ferme,dans la forêt,dans la clairière,près de la rivière,près de la cascade,sous la tente,au camping,sur une île,sur un bateau,sur la terrasse,sous le préau,à la montagne,dans la vallée
+trong vườn,trong sân,ở công viên,trên bãi cỏ,ở bãi biển,bên hồ,ở miền quê,ở nông trại,trong rừng,ở khoảng rừng thưa,bên sông,gần thác nước,trong lều,ở khu cắm trại,trên đảo,trên thuyền,trên sân thượng,dưới mái hiên,trên núi,trong thung lũng
+in the garden,in the yard,at the park,on the lawn,at the beach,by the lake,in the countryside,on a farm,in the forest,in a clearing,by the river,near a waterfall,in a tent,at a campsite,on an island,on a boat,on the terrace,under a canopy,in the mountains,in a valley
+
+Atelier de bricolage|Xưởng thủ công|Workshop
+Fabriquer,Peindre,Nettoyer,Réparer,Démonter,Assembler,Restaurer,Poncer,Vernir
+Làm,Sơn,Lau sạch,Sửa,Tháo,Lắp,Phục chế,Chà nhám,Đánh véc ni
+Build,Paint,Clean,Repair,Take apart,Assemble,Restore,Sand,Varnish
+une chaise,un fauteuil,un banc,un tabouret,une table,un bureau,une commode,une armoire,un tiroir,une étagère,une porte,un volet,un cadre,un chevalet,un coffre,une malle,une cabane,une niche,une barrière,un portail
+ghế tựa,ghế bành,ghế dài,ghế đẩu,bàn ăn,bàn học,tủ ngăn kéo,tủ quần áo,ngăn kéo,kệ,cửa ra vào,cửa chớp,khung tranh,giá vẽ,rương,hòm đồ,nhà gỗ,nhà cho chó,hàng rào,cổng
+a chair,an armchair,a bench,a stool,a table,a desk,a dresser,a wardrobe,a drawer,a shelf,a door,a shutter,a frame,an easel,a chest,a trunk,a cabin,a doghouse,a fence,a gate
+
+École de musique|Trường âm nhạc|Music school
+Jouer du,Écouter du,Apprendre le,Enregistrer du,Enseigner le,Pratiquer le,Improviser au,Composer pour le,Accompagner au
+Chơi,Nghe,Học,Ghi âm,Dạy,Tập,Ứng tấu với,Soạn nhạc cho,Đệm bằng
+Play,Hear,Learn,Record,Teach,Practice,Improvise on,Compose for,Accompany on
+piano,clavier,violon,violoncelle,saxophone,cor,tambour,tambourin,banjo,luth,xylophone,vibraphone,clavecin,piano à queue,basson,cornet,trombone,tuba,triangle,gong
+đàn piano,đàn phím,đàn violin,đàn cello,kèn saxophone,kèn cor,trống,trống lục lạc,đàn banjo,đàn luýt,đàn mộc cầm,đàn rung,đàn harpsichord,đại dương cầm,kèn bassoon,kèn cornet,kèn trombone,kèn tuba,kẻng tam giác,cồng
+the piano,the keyboard,the violin,the cello,the saxophone,the French horn,the drum,the tambourine,the banjo,the lute,the xylophone,the vibraphone,the harpsichord,the grand piano,the bassoon,the cornet,the trombone,the tuba,the triangle,the gong
+
+Dans mon cartable|Trong cặp sách|In my schoolbag
+Chercher,Trouver,Perdre,Prêter,Emprunter,Ranger,Étiqueter,Échanger,Remplacer
+Tìm,Tìm thấy,Làm mất,Cho mượn,Mượn,Cất,Dán nhãn,Trao đổi,Thay mới
+Look for,Find,Lose,Lend,Borrow,Put away,Label,Swap,Replace
+un stylo,un crayon,une gomme,un taille-crayon,une règle,un compas,un cahier,un agenda,un manuel,un dictionnaire,une trousse,une boîte de couleurs,un feutre,un surligneur,une calculatrice,une tablette,une gourde,une boîte à goûter,un classeur,une pochette
+bút bi,bút chì,cục tẩy,gọt bút chì,thước kẻ,com pa,vở,sổ tay,sách giáo khoa,từ điển,hộp bút,hộp màu,bút dạ,bút nhớ dòng,máy tính bỏ túi,máy tính bảng,bình nước,hộp đồ ăn,bìa còng,túi hồ sơ
+a pen,a pencil,an eraser,a sharpener,a ruler,a compass,a notebook,a planner,a textbook,a dictionary,a pencil case,a paint set,a marker,a highlighter,a calculator,a tablet,a water bottle,a lunchbox,a binder,a folder
+
+Stade et compétition|Thi đấu|Sports events
+Match de,Cours de,Équipe de,Tournoi de,Club de,Stage de,Finale de,Championnat de,Entraînement de
+Trận đấu,Lớp học,Đội,Giải đấu,Câu lạc bộ,Trại huấn luyện,Chung kết,Giải vô địch,Buổi tập
+Match of,Lesson in,Team for,Tournament of,Club for,Training camp for,Final in,Championship in,Practice for
+football,rugby,basket,handball,tennis,badminton,volley,beach-volley,baseball,cricket,hockey sur glace,hockey sur gazon,ping-pong,squash,water-polo,polo,football américain,football en salle,tennis de table en double,padel
+bóng đá,bóng bầu dục,bóng rổ,bóng ném,quần vợt,cầu lông,bóng chuyền,bóng chuyền bãi biển,bóng chày,cricket,khúc côn cầu trên băng,khúc côn cầu trên cỏ,bóng bàn,bóng quần,bóng nước,mã cầu,bóng bầu dục Mỹ,bóng đá trong nhà,bóng bàn đôi,padel
+soccer,rugby,basketball,handball,tennis,badminton,volleyball,beach volleyball,baseball,cricket,ice hockey,field hockey,table tennis,squash,water polo,polo,American football,indoor soccer,doubles table tennis,padel
+
+Fêtes et cadeaux|Quà tặng|Presents
+Ouvrir,Emballer,Offrir,Recevoir,Expédier,Cacher,Collectionner,Personnaliser,Commander
+Mở gói,Gói,Tặng,Nhận,Gửi,Giấu,Sưu tầm,Cá nhân hóa,Đặt mua
+Unwrap,Wrap,Give,Receive,Mail,Hide,Collect,Customize,Order
+une peluche,une poupée,un robot,une figurine,une voiture miniature,un petit train,un jeu de cartes,un puzzle,un ballon,un cerf-volant,un livre,une bande dessinée,un bracelet,un collier,une montre,un réveil,une boîte à musique,une boule à neige,un porte-clés,un aimant souvenir
+thú bông,búp bê,rô-bốt,mô hình nhân vật,ô tô đồ chơi,tàu đồ chơi,bộ bài,tranh ghép,quả bóng,diều,sách,truyện tranh,vòng tay,dây chuyền,đồng hồ đeo tay,đồng hồ báo thức,hộp nhạc,quả cầu tuyết,móc khóa,nam châm lưu niệm
+a stuffed toy,a doll,a robot,a figurine,a model car,a toy train,a deck of cards,a puzzle,a ball,a kite,a book,a comic,a bracelet,a necklace,a watch,an alarm clock,a music box,a snow globe,a key ring,a souvenir magnet
+
+Animaux imaginaires|Động vật tưởng tượng|Make-believe animals
+Voir un,Être un,Dessiner un,Rêver d’un,Rencontrer un,Inventer un,Se déguiser en,Sculpter un,Apprivoiser un
+Thấy,Làm,Vẽ,Mơ thấy,Gặp,Tưởng tượng,Hóa trang thành,Tạc tượng,Thuần hóa
+See a,Be a,Draw a,Dream of a,Meet a,Invent a,Dress as a,Sculpt a,Tame a
+chat volant,chien parlant,dragon de feu,dragon de glace,cheval ailé,poney magique,lapin géant,hamster minuscule,panda invisible,koala lumineux,renard rusé,loup argenté,requin doré,dauphin rose,perroquet pirate,singe astronaute,hibou savant,corbeau sorcier,tigre bleu,lion blanc
+mèo bay,chó biết nói,rồng lửa,rồng băng,ngựa có cánh,ngựa nhỏ thần kỳ,thỏ khổng lồ,chuột hamster tí hon,gấu trúc tàng hình,gấu koala phát sáng,cáo tinh ranh,sói bạc,cá mập vàng,cá heo hồng,vẹt cướp biển,khỉ phi hành gia,cú thông thái,quạ phù thủy,hổ xanh,sư tử trắng
+flying cat,talking dog,fire dragon,frost dragon,winged horse,magic pony,giant rabbit,tiny hamster,hidden panda,glowing koala,clever fox,silver wolf,golden shark,pink dolphin,pirate parrot,space monkey,wise owl,wizard raven,blue tiger,white lion
+
+Au musée|Ở bảo tàng|Museum
+Regarder,Montrer,Admirer,Décrire,Copier,Exposer,Analyser,Reproduire,Authentifier
+Xem,Cho xem,Chiêm ngưỡng,Miêu tả,Sao chép,Trưng bày,Phân tích,Tái tạo,Xác thực
+Look at,Show,Admire,Describe,Copy,Display,Analyze,Reproduce,Authenticate
+un portrait,un autoportrait,une peinture,une aquarelle,une statue,un buste,une mosaïque,une fresque,une carte ancienne,un manuscrit,un vase,une poterie,une pièce antique,une médaille,une couronne,un bijou,un masque,un costume,un fossile,un squelette
+tranh chân dung,tranh tự họa,tranh sơn dầu,tranh màu nước,tượng,tượng bán thân,tranh khảm,tranh tường,bản đồ cổ,bản thảo,bình hoa,đồ gốm,đồng tiền cổ,huy chương,vương miện,trang sức,mặt nạ,trang phục,hóa thạch,bộ xương
+a portrait,a self-portrait,a painting,a watercolor,a statue,a bust,a mosaic,a fresco,an old map,a manuscript,a vase,a clay pot,an ancient coin,a medal,a crown,a jewel,a mask,a costume,a fossil,a skeleton
+
+Sur la route|Trên đường|On the road
+Conduire,Laver,Garer,Louer,Réparer,Dépasser,Inspecter,Remorquer,Immatriculer
+Lái,Rửa,Đỗ,Thuê,Sửa chữa,Vượt,Kiểm tra,Kéo,Đăng ký
+Drive,Wash,Park,Rent,Repair,Pass,Inspect,Tow,Register
+une voiture,un taxi,un camion,une camionnette,un bus,un autocar,un minibus,un camping-car,une moto,un scooter,un tracteur,un camion de livraison,une ambulance,un camion de pompiers,une jeep,un pick-up,une décapotable,une limousine,une voiture électrique,une voiture de course
+ô tô,taxi,xe tải,xe tải nhỏ,xe buýt,xe khách,xe buýt nhỏ,xe nhà di động,mô tô,xe tay ga,máy kéo,xe giao hàng,xe cứu thương,xe cứu hỏa,xe jeep,xe bán tải,xe mui trần,xe limousine,ô tô điện,xe đua
+a car,a taxi,a truck,a van,a bus,a coach,a minibus,a camper,a motorcycle,a scooter,a tractor,a delivery truck,an ambulance,a fire engine,a jeep,a pickup,a convertible,a limousine,an electric car,a racing car
+
+Studio créatif|Sáng tạo nghệ thuật|Creative studio
+Photo de,Dessin de,Peinture de,Maquette de,Affiche de,Croquis de,Gravure de,Illustration de,Miniature de
+Ảnh,Bức vẽ,Tranh sơn dầu,Mô hình,Áp phích,Bản phác thảo,Tranh khắc,Minh họa,Phiên bản thu nhỏ
+Photo of,Drawing of,Painting of,Model of,Poster of,Sketch of,Engraving of,Illustration of,Miniature of
+château,palais,phare,moulin,pont,tunnel,gratte-ciel,tour,temple,pagode,pyramide,sphinx,bateau pirate,sous-marin,fusée,navette spatiale,volcan,montagne,ville,village
+lâu đài,cung điện,hải đăng,cối xay gió,cầu,đường hầm,tòa nhà chọc trời,tháp,đền,chùa,kim tự tháp,tượng nhân sư,tàu cướp biển,tàu ngầm,tên lửa,tàu con thoi,núi lửa,núi,thành phố,làng
+a castle,a palace,a lighthouse,a windmill,a bridge,a tunnel,a skyscraper,a tower,a temple,a pagoda,a pyramid,a sphinx,a pirate ship,a submarine,a rocket,a space shuttle,a volcano,a mountain,a city,a village
+
+Météo et saisons|Thời tiết và mùa|Weather and seasons
+Matin,Soir,Nuit,Journée,Lever de soleil,Coucher de soleil,Paysage,Horizon,Crépuscule
+Buổi sáng,Buổi tối,Ban đêm,Ban ngày,Bình minh,Hoàng hôn,Phong cảnh,Chân trời,Chạng vạng
+Morning,Evening,Night,Day,Sunrise,Sunset,Landscape,Horizon,Twilight
+en été,en hiver,au printemps,en automne,sous la pluie,sous la neige,dans le brouillard,dans la brume,avant la tempête,après la tempête,au bord de la mer,au bord du fleuve,dans le désert,dans la savane,sur la banquise,sur un glacier,dans la jungle,dans les bois,à la campagne,en ville
+mùa hè,mùa đông,mùa xuân,mùa thu,dưới mưa,dưới tuyết,trong sương mù,trong màn sương,trước cơn bão,sau cơn bão,bên biển,bên dòng sông,trong sa mạc,trên thảo nguyên,trên biển băng,trên sông băng,trong rừng rậm,trong rừng thưa,ở nông thôn,ở thành phố
+in summer,in winter,in spring,in autumn,in the rain,in the snow,in fog,in mist,before a storm,after a storm,by the sea,by the river,in the desert,on the savanna,on sea ice,on a glacier,in the jungle,in the woods,in the countryside,in the city
+
+Au pays des histoires|Thế giới truyện|Story world
+Histoire de,Film de,Livre de,Conte de,Bande dessinée de,Spectacle de,Légende de,Roman de,Saga de
+Câu chuyện về,Phim về,Sách về,Truyện cổ về,Truyện tranh về,Vở diễn về,Truyền thuyết về,Tiểu thuyết về,Trường thiên về
+Story about,Movie about,Book about,Tale about,Comic about,Play about,Legend about,Novel about,Saga about
+pirates,marins,chevaliers,princesses,sorcières,magiciens,fées,lutins,dragons,licornes,robots,monstres,fantômes,vampires,détectives,voleurs,cow-boys,shérifs,voyageurs,scientifiques
+cướp biển,thủy thủ,hiệp sĩ,công chúa,phù thủy,ảo thuật gia,nàng tiên,yêu tinh,rồng,kỳ lân,rô-bốt,quái vật,ma,cà rồng,thám tử,kẻ trộm,cao bồi,cảnh sát trưởng,lữ khách,nhà khoa học
+pirates,sailors,knights,princesses,witches,wizards,fairies,goblins,dragons,unicorns,robots,monsters,ghosts,vampires,detectives,thieves,cowboys,sheriffs,travelers,scientists`
+scenes.split('\n\n').forEach(scene)
