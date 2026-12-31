@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         ('boots','Boots',2),('boot','Boots',2),('CHERRIES','Cherry',2)]:
         assert ev('a=>matches(...a)',[guess,target,lang]),guess
     assert ev('!matches("catfish","cat",2) && !matches("car","Carsick",2)')
-    ev("n=3;recommend()")
+    ev("n=4;recommend()")
     p.select_option("#white","2")
     assert p.locator(".primary").is_disabled()
     p.select_option("#white","1")
@@ -80,13 +80,13 @@ with sync_playwright() as pw:
         assert ev('app.innerText.includes(t.correct)')
         for target in [0,1]:
             ev('n=7;recommend();start();nextRound()')
-            for j in range(3):
+            for j in range(3 if target else 4):
                 vote(2 if j==0 else target)
                 if j==0:
                     click()
                     p.fill('#answer','xyz')
                     click()
-                if j<2:click()
+                if j<(2 if target else 3):click()
             assert ev('app.innerText.includes('+('t.groupWins' if target else 't.oddWins')+')')
         print(language,'passed')
     assert not errors,errors
@@ -121,22 +121,22 @@ with sync_playwright() as pw:
       for(n=3;n<=12;n++){
         under=white=-1
         const options=combinations()
-        if(options.length!==n*(n+1)/2-1)return false
+        if(options.length!==(n-1)*n/2-1)return false
         for(const [u,w] of options){
           under=u;white=w;start()
-          if(count(0)<1||count(1)!==u-w||count(2)!==w||u+w===0)return false
+          if(count(0)<2||count(1)!==u-w||count(2)!==w||u+w===0)return false
         }
       }
       return true
     }''')
     for language in range(3):
         ev('k=>{lang=k;n=5;names=[];recommend()}',language)
-        p.select_option('#white','4')
+        p.select_option('#white','3')
         assert p.locator('.primary').is_disabled()
         p.select_option('#white','0')
-        p.select_option("#under","4")
+        p.select_option("#under","3")
         click()
-        assert ev('count(1)===4 && count(2)===0')
+        assert ev('count(1)===3 && count(2)===0')
         ev('nextRound();resolveVote(roles.indexOf(1))')
         assert ev('live')
         ev('resolveVote(roles.indexOf(0))')
@@ -153,12 +153,12 @@ with sync_playwright() as pw:
         assert ev('!privateView && document.querySelector("#nameError").textContent===t.duplicate')
         p.fill('#turnName','Tuấn')
         click()
-        assert ev('teams[1]==="Tuấn" && teams[0]==="Élodie"')
+        assert ev('teams[playOrder[1]]==="Tuấn" && teams[playOrder[0]]==="Élodie"')
         ev('nextRound();selection()')
         assert ev('app.innerText.includes("Tuấn")')
         ev('finish(t.groupWins,t.out)')
         click()
-        assert ev('under===-1 && white===-1 && count(0)>0 && count(0)<n && teams[1]==="Tuấn"')
+        assert ev('under===-1 && white===-1 && count(0)>0 && count(0)<n && teams.includes("Tuấn")')
         assert ev('''()=>{
           for(const [u,w] of [[-1,2],[2,-1],[-1,-1]]){
             under=u;white=w
@@ -176,19 +176,21 @@ with sync_playwright() as pw:
         click()
         assert ev('count(0)===3 && count(1)===1 && count(2)===1')
         ev('roles=[0,1,2,0,0];nextRound();resolveVote(0)')
+        assert ev("live && count(0)===2")
+        ev("nextRound();resolveVote(3)")
         assert ev('JSON.stringify(scores)==="[0,1,3,0,0]" && document.querySelector(".standing").textContent.includes("Zoé")')
         click()
         ev('roles=[0,1,2,0,0];nextRound();resolveVote(2);guessScreen()')
         p.fill('#answer',ev('words[0]'))
         click()
-        assert ev('JSON.stringify(scores)==="[0,2,6,0,0]"')
+        assert ev('JSON.stringify(scores)==="[0,1,6,0,0]"')
         click()
         ev('roles=[0,1,2,0,0];nextRound();resolveVote(2);guessScreen()')
         p.fill('#answer','xyz')
         click()
         assert ev('live && scores[2]===6')
         ev('nextRound();resolveVote(1)')
-        assert ev('JSON.stringify(scores)==="[1,2,6,1,1]"')
+        assert ev('JSON.stringify(scores)==="[1,1,6,1,1]"')
         ev('setup()')
         p.click('#standings summary')
         p.once('dialog',lambda d:d.dismiss())
@@ -199,7 +201,30 @@ with sync_playwright() as pw:
         assert ev('scores.length===0 && names[2]==="Zoé"')
     assert not errors,errors
     print('Team wins, ranking, replay, cancel and reset passed')
-    ev('start();roles=[0,1,2,0,0];nextRound();resolveVote(0)')
+    ev('start();roles=[0,1,2,0,0];nextRound();resolveVote(0);nextRound();resolveVote(3)')
     p.reload()
     assert ev('scores[2]===3 && names[2]==="Zoé"')
     print('Local persistence passed')
+    assert ev('''()=>{
+      for(let size=3;size<=12;size++){
+        n=size;under=white=-1
+        for(let game=0;game<40;game++){
+          const previous=playOrder.join()
+          start()
+          if(previous===playOrder.join()||new Set(playOrder).size!==n||count(0)<2)return false
+          for(const k of playOrder){
+            if(i!==k||document.querySelector('#turnName').value!==(names[k]||''))return false
+            reveal();app.lastElementChild.click()
+          }
+          if(roles[speaker]===2||alive.join()!==playOrder.join())return false
+          if([...app.querySelectorAll('li')].some((li,j)=>li.textContent!==teams[playOrder[j]]))return false
+        }
+      }
+      return true
+    }''')
+    ev('n=7;under=4;white=0;start();nextRound();resolveVote(roles.indexOf(0))')
+    assert ev('live && count(0)===2 && count(1)===4')
+    ev('nextRound();resolveVote(alive.find(k=>roles[k]===0))')
+    assert ev('!live && count(0)===1 && app.innerText.includes(t.oddWins)')
+    assert not errors,errors
+    print('Shuffled order and last civilian passed')

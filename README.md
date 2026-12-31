@@ -1,6 +1,6 @@
 # Odd Echo
 
-**[Download Odd Echo v1.7 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
+**[Download Odd Echo v1.8 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
 
 Play offline with 3–12 friends on one phone. French is the default language. You can switch to Vietnamese or English on the setup screen. Language, player names, player count and scores are stored locally on the phone.
 
@@ -18,10 +18,10 @@ Version 1.7 includes 39 themes and 2,533 pairs in each language. The 5,066 disti
 
 1. Choose the player count, roles, difficulty and theme. Names are optional.
 2. Pass the phone around. Each player can edit their name before revealing their card. The new name appears in voting, results and replays. Each player views their card privately and hides it before passing the phone on.
-3. Give one clue each without saying your word. Discuss and vote aloud.
+3. Follow the numbered list. Each new game shuffles the handoff and speaking order. Mr White never starts the first clue round. Give one clue each without saying your word. Discuss and vote aloud.
 4. Select the voted player's name and confirm. If the vote is tied, choose **Tie** for another clue round.
 
-Easy has 827 pairs, Normal has 829 and Complex has 877. The suggested roles reset when the player count changes. Set the **Undercover total** first, then choose how many of those players are Mr White. For example, with 7 players, 3 Undercover including 1 Mr White gives 4 civilians, 2 infiltrators with a shared word and 1 Mr White without a word. Either setting can be Random. Each deal picks a valid combination with at least one player on each team.
+Easy has 827 pairs, Normal has 829 and Complex has 877. The suggested roles reset when the player count changes. Set the **Undercover total** first, then choose how many of those players are Mr White. For example, with 7 players, 3 Undercover including 1 Mr White gives 4 civilians, 2 infiltrators with a shared word and 1 Mr White without a word. Either setting can be Random. Each deal picks a valid combination with at least two civilians and one Undercover team member.
 
 | Players | Undercover total | Including Mr White |
 | --- | --- | --- |
@@ -31,15 +31,15 @@ Easy has 827 pairs, Normal has 829 and Complex has 877. The suggested roles rese
 | 11 | 4 | 2 |
 | 12 | 5 | 2 |
 
-Civilians win by eliminating the entire Undercover team. Undercover wins by reaching half the remaining players, counting Mr White. If they start at half or more, they must eliminate all civilians.
+Civilians win by eliminating the entire Undercover team. The Undercover team wins only when exactly one civilian remains. Play continues at equal team sizes or even if civilians are outnumbered while two or more remain.
 
-A voted-out Mr White has one immediate guess at the civilian word before any other win condition is checked. A correct answer wins for the entire Undercover team. A wrong answer eliminates that player and the normal win conditions apply.
+A voted-out Mr White has one immediate guess at the civilian word before any other win condition is checked. A correct answer is a solo win worth 3 points for that player only. A wrong answer eliminates that player and the normal win conditions apply.
 
 ## Party standings
 
 Everyone on the winning team scores, including eliminated players. Each winning Mr White earns 3 points and every other winning player earns 1. Losing players earn zero. Ending a game early leaves scores unchanged.
 
-The results show points earned and cumulative standings. Scores follow player positions, even when a name changes. Keep the same seating order between games. Before starting a new party, open **Party standings** on the setup screen, select **Reset scores** and confirm. This keeps names and clears all scores.
+The results show points earned and cumulative standings. Scores follow player positions, even when a name changes. Shuffling the turn order leaves player scores in their original slots. Before starting a new party, open **Party standings** on the setup screen, select **Reset scores** and confirm. This keeps names and clears all scores.
 
 ## Build
 Use Linux, Java 21, zip and Android build tools 34. Set BUILD_TOOLS to the extracted build-tools directory, ECJ to Eclipse compiler 3.38.0 jar and ANDROID_JAR to the Android SDK platform 35 android.jar. Export KEYSTORE pointing to your own signing keystore and STOREPASS containing its password. Use the same key and store password. Run bash build.sh. A different signing key requires uninstalling the previous build.

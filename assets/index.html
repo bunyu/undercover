@@ -36,9 +36,9 @@ Thème|Chủ đề|Word pack
 Tous les thèmes|Tất cả chủ đề|All themes
 Distribuer les mots|Chia từ|Deal words
 Choisissez des prénoms différents.|Hãy dùng tên khác nhau.|Use different names.
-Les civils ont le même mot. Les infiltrés ont un mot voisin, sauf les Mr White qui jouent sans mot. Un Mr White éliminé a un essai pour deviner le mot des civils et faire gagner son équipe.|Dân thường có chung một từ. Gián điệp có từ khác, riêng Mr White cùng đội không có từ. Khi bị loại, Mr White được đoán từ của dân thường một lần để cả đội gián điệp thắng.|Civilians share one word. Undercover players share a related word, except Mr White who gets no word. A voted-out Mr White has one guess at the civilian word to win for the Undercover team.
+Les civils ont le même mot. Les infiltrés ont un mot voisin, sauf les Mr White qui jouent sans mot. Un Mr White éliminé a un essai pour deviner le mot des civils et gagner seul 3 points.|Dân thường có chung một từ. Gián điệp có từ khác, riêng Mr White cùng đội không có từ. Khi bị loại, Mr White được đoán từ của dân thường một lần để thắng một mình và nhận 3 điểm.|Civilians share one word. Undercover players share a related word, except Mr White who gets no word. A voted-out Mr White has one guess at the civilian word to win alone for 3 points.
 À tour de rôle, donnez un indice sans dire votre mot. Discutez et votez à voix haute. Choisissez ensuite le prénom de la personne éliminée. En cas d’égalité, refaites un tour.|Lần lượt đưa ra gợi ý mà không nói từ của mình. Thảo luận và bỏ phiếu công khai, rồi chọn tên người bị loại. Nếu hòa, hãy thêm một lượt gợi ý.|Take turns giving clues without saying your word. Discuss and vote aloud, then select the name of the player voted out. If tied, give another round of clues.
-Les civils gagnent en éliminant tous les infiltrés. Les infiltrés gagnent dès qu’ils sont aussi nombreux que les civils. Chaque membre de l’équipe gagnante marque 1 point, même éliminé, sauf les Mr White qui en marquent 3 chacun.|Dân thường thắng khi loại hết gián điệp. Gián điệp thắng khi đông bằng dân thường. Mỗi thành viên đội thắng được 1 điểm, kể cả người đã bị loại, riêng mỗi Mr White được 3 điểm.|Civilians win by removing the entire Undercover team. Undercover wins by matching the civilian count. Everyone on the winning team scores, even if eliminated. Each Mr White gets 3 points and each other winner gets 1.
+Les civils gagnent en éliminant tous les infiltrés. Les infiltrés gagnent quand il ne reste qu’un seul civil. Chaque membre de l’équipe gagnante marque 1 point, même éliminé, sauf les Mr White qui en marquent 3 chacun.|Dân thường thắng khi loại hết gián điệp. Gián điệp thắng khi chỉ còn một dân thường. Mỗi thành viên đội thắng được 1 điểm, kể cả người đã bị loại, riêng mỗi Mr White được 3 điểm.|Civilians win by removing the entire Undercover team. Undercover wins only when one civilian remains. Everyone on the winning team scores, even if eliminated. Each Mr White gets 3 points and each other winner gets 1.
 Retour|Quay lại|Back
 Mot secret|Từ bí mật|Secret word
 Passe le téléphone à|Chuyển điện thoại cho|Pass the phone to
@@ -48,7 +48,7 @@ Ton mot|Từ của bạn|Your word
 Masquer et continuer|Ẩn từ và tiếp tục|Hide and continue
 Tour|Vòng|Round
 À vous de jouer !|Đến lượt các bạn!|Give a clue!
-commence. Donnez un indice chacun dans le sens des aiguilles d’une montre. Discutez, puis votez ensemble.|bắt đầu. Mỗi người đưa ra một gợi ý theo chiều kim đồng hồ. Sau đó thảo luận và bình chọn cùng nhau.|starts. Give one clue each clockwise. Discuss and vote as a group.
+commence. Suivez la liste, puis discutez et votez.|bắt đầu. Hãy theo thứ tự bên dưới, sau đó thảo luận và bình chọn.|starts. Follow the list, then discuss and vote.
 Résultat du vote|Kết quả bình chọn|Record group vote
 Qui avez-vous choisi ?|Nhóm đã chọn ai?|Who did you vote out?
 Égalité · Nouveau tour|Hòa · Vòng mới|Tie · Next round
@@ -90,7 +90,7 @@ Aléatoire|Ngẫu nhiên|Random
 Le nombre de Mr White ne peut pas dépasser le total des infiltrés.|Số Mr White không thể lớn hơn tổng số gián điệp.|Mr White count cannot exceed the Undercover total.
 Nouveau tirage à chaque partie.|Bốc thăm lại mỗi ván.|Random counts are drawn each game.
 Ton prénom|Tên của bạn|Your name
-Si les infiltrés sont déjà au moins la moitié au départ, ils doivent éliminer tous les autres pour gagner.|Nếu gián điệp chiếm ít nhất một nửa ngay từ đầu, họ phải loại hết các vai khác để thắng.|If Undercover starts with half the players or more, they must eliminate all other roles to win.
+La partie commence avec au moins deux civils. L’ordre est tiré au sort à chaque partie.|Mỗi ván bắt đầu với ít nhất hai dân thường. Thứ tự chơi được xáo trộn mỗi ván.|Each game starts with at least two civilians and a shuffled playing order.
 Infiltrés au total|Tổng số gián điệp|Undercover total
 Dont Mr White|Trong đó có Mr White|Including Mr White
 Classement|Bảng xếp hạng|Party standings
@@ -99,7 +99,7 @@ Effacer tous les points et garder les prénoms ?|Xóa toàn bộ điểm và gi�
 Aucun point pour le moment.|Chưa có điểm.|No scores yet.
 Chaque place garde ses points, même si le prénom change.|Điểm gắn với vị trí, kể cả khi đổi tên.|Scores stay with each seat when names change.
 Avec un mot|Có từ|With a word`.split('\n').map(line=>line.split('|'))
-const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range hats civilians suggest level easy normal complex card hat bluff guess hint answer submit wrong winner correct noWord rolesTitle random invalid redraw yourName majority total including standings reset erase empty seats withWord'.split(' ')
+const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range hats civilians suggest level easy normal complex card hat bluff guess hint answer submit wrong winner correct noWord rolesTitle random invalid redraw yourName orderRule total including standings reset erase empty seats withWord'.split(' ')
 const app=document.querySelector('main'),nav=document.querySelector('#nav')
 let lang=0
 try{lang=Number(localStorage.language)||0}catch(e){}
@@ -145,7 +145,7 @@ function stepper(label,value,action,min,max){
 // -1 keeps the choice random across replays. Only the dealt counts change.
 function combinations(){
  const choices=[]
- for(let u=1;u<n;u++){
+ for(let u=1;u<n-1;u++){
    if(under!==-1 && under!==u)continue
    for(let w=0;w<=u;w++){
      if(white===-1 || white===w)choices.push([u,w])
@@ -155,7 +155,7 @@ function combinations(){
 }
 function roleInput(label,id,value){
  let options=''
- for(let j=-1;j<n;j++){
+ for(let j=-1;j<n-1;j++){
    if(id==='under' && j===0)continue
    options+='<option value="'+j+'" '+(value===j?'selected':'')+'>'+(j===-1?t.random:j)+'</option>'
  }
@@ -169,7 +169,7 @@ function updateCounts(){
  const lo=Math.min(...totals),hi=Math.max(...totals)
  document.querySelector('#civil').textContent=t.civilians+' · '+(!choices.length?'—':lo===hi?lo:lo+'–'+hi)
  document.querySelector('#roleHint').textContent=!choices.length?t.invalid:
-   [under<0||white<0?t.redraw:'',choices.some(([u])=>2*u>=n)?t.majority:''].filter(Boolean).join(' ')
+   [under<0||white<0?t.redraw:'',t.orderRule].filter(Boolean).join(' ')
  app.lastElementChild.disabled=!choices.length
 }
 function show(tag,title,body){
@@ -184,7 +184,7 @@ function button(label,fn,primary=true){
  b.onclick=fn;app.appendChild(b)
 }
 function rules(){
- show('Odd Echo',t.rules,'<p>'+[t.roles,t.how,t.win,t.majority].join('</p><p>')+'</p>')
+ show('Odd Echo',t.rules,'<p>'+[t.roles,t.how,t.win,t.orderRule].join('</p><p>')+'</p>')
  button(t.back,setup);nav.textContent=t.back;nav.onclick=setup
 }
 function setup(){
@@ -236,6 +236,24 @@ function setup(){
 }
 function resizeGame(d){n+=d;recommend()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
+// Shuffle slot IDs only. Names, roles and cumulative points stay indexed by seat.
+let playOrder=[],turn
+function shuffleOrder(){
+ const order=teams.map((_,k)=>k)
+ for(let j=n-1;j>0;j--){
+   const other=Math.floor(Math.random()*(j+1))
+   ;[order[j],order[other]]=[order[other],order[j]]
+ }
+ if(roles[order[0]]===2){
+   const first=order.indexOf(pick(order.filter(k=>roles[k]!==2)))
+   ;[order[0],order[first]]=[order[first],order[0]]
+ }
+ // The last two slots are never the opener, even with three players.
+ if(order.join()===playOrder.join()){
+   ;[order[n-2],order[n-1]]=[order[n-1],order[n-2]]
+ }
+ playOrder=order
+}
 function start(){
  const choice=pick(combinations())
  if(!choice)return
@@ -251,12 +269,13 @@ function start(){
    const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
    roles[k]=j<w?2:1
  }
- guessing=null;round=0;i=0;live=true;handoff()
+ shuffleOrder();guessing=null;round=0;turn=0;live=true;handoff()
 }
 function nameOf(j){return teams[j].replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function handoff(){
+ i=playOrder[turn]
  privateView=false
- show(t.rolesTitle+' · '+(i+1)+' / '+n,t.pass+'<br><strong>'+nameOf(i)+'</strong>','<p>'+t.privacy+'</p><label>'+t.yourName+'<input id=turnName maxlength=18 autocomplete=off></label><p id=nameError role=alert></p>')
+ show(t.rolesTitle+' · '+(turn+1)+' / '+n,t.pass+'<br><strong>'+nameOf(i)+'</strong>','<p>'+t.privacy+'</p><label>'+t.yourName+'<input id=turnName maxlength=18 autocomplete=off></label><p id=nameError role=alert></p>')
  const field=document.querySelector('#turnName')
  field.value=names[i]||''
  field.placeholder=t.player+' '+(i+1)
@@ -278,13 +297,23 @@ function reveal(){
  privateView=true
  const card=roles[i]===2?'<strong>'+t.hat+'</strong><p>'+t.bluff+'</p>':t.word+'<h1>'+words[roles[i]]+'</h1>'
  show(t.rolesTitle,nameOf(i),'<section class=card>'+card+'</section>')
- button(t.hide,()=>{privateView=false;if(++i<n)handoff();else nextRound()})
+ button(t.hide,()=>{privateView=false;if(++turn<n)handoff();else nextRound()})
 }
 function cover(){if(privateView){if(guessing!==null)guessPass();else handoff()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cover()})
-function nextRound(){speaker=pick(round?alive:alive.filter(k=>roles[k]!==2));round++;clues()}
+function nextRound(){
+ alive=playOrder.filter(k=>alive.includes(k))
+ if(round){
+   const offset=1+Math.floor(Math.random()*(alive.length-1))
+   alive=alive.slice(offset).concat(alive.slice(0,offset))
+   if(alive[0]===speaker)alive.push(alive.shift())
+ }
+ speaker=alive[0]
+ round++
+ clues()
+}
 function clues(){
- show(t.round+' '+round,t.clue,'<section><strong>'+nameOf(speaker)+'</strong> '+t.starts+'</section><p>'+alive.map(nameOf).join(' · ')+'</p>')
+ show(t.round+' '+round,t.clue,'<section><strong>'+nameOf(speaker)+'</strong> '+t.starts+'</section><ol>'+alive.map(k=>'<li>'+nameOf(k)+'</li>').join('')+'</ol>')
  button(t.vote,selection)
 }
 function selection(){
@@ -317,7 +346,7 @@ function guessScreen(){
    const correct=matches(input.value,words[0],lang)
    const k=guessing
    guessing=null;privateView=false
-   if(correct)finish(t.oddWins,nameOf(k)+' · '+t.correct,true)
+   if(correct)finish(nameOf(k)+' · '+t.winner,t.correct,false,k)
    else conclude(k)
  })
  const send=app.lastElementChild
@@ -330,14 +359,13 @@ function conclude(k){
  const result=t.out+' · '+nameOf(k)+' ('+role+')'+(roles[k]===2?' · '+t.wrong:'')
  const remaining=count(1)+count(2)
  if(!remaining)return finish(t.groupWins,result,false)
- const startedAtParity=roles.filter(role=>role!==0).length*2>=n
- if(startedAtParity?remaining===alive.length:remaining*2>=alive.length)return finish(t.oddWins,result,true)
+ if(count(0)===1)return finish(t.oddWins,result,true)
  show(t.round+' '+round,nameOf(k),'<p>'+result+'</p>')
  button(t.next,nextRound)
 }
-function finish(title,result,underWon=false){
+function finish(title,result,underWon=false,solo=null){
  if(!live)return
- const gains=roles.map(role=>(role!==0)===underWon?(role===2?3:1):0)
+ const gains=roles.map((role,k)=>solo!==null?(k===solo?3:0):(role!==0)===underWon?(role===2?3:1):0)
  gains.forEach((value,k)=>scores[k]=(scores[k]||0)+value)
  saveParty()
  live=false
