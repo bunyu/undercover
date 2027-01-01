@@ -1,6 +1,6 @@
 # Odd Echo
 
-**[Download Odd Echo v1.8 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
+**[Download Odd Echo v1.9 for Android](https://github.com/bunyu/undercover/raw/main/OddEcho.apk)** · [View APK on GitHub](./OddEcho.apk)
 
 Play offline with 3–12 friends on one phone. French is the default language. You can switch to Vietnamese or English on the setup screen. Language, player names, player count and scores are stored locally on the phone.
 
@@ -21,7 +21,15 @@ Version 1.7 includes 39 themes and 2,533 pairs in each language. The 5,066 disti
 3. Follow the numbered list. Each new game shuffles the handoff and speaking order. Mr White never starts the first clue round. Give one clue each without saying your word. Discuss and vote aloud.
 4. Select the voted player's name and confirm. If the vote is tied, choose **Tie** for another clue round.
 
-Easy has 827 pairs, Normal has 829 and Complex has 877. The suggested roles reset when the player count changes. Set the **Undercover total** first, then choose how many of those players are Mr White. For example, with 7 players, 3 Undercover including 1 Mr White gives 4 civilians, 2 infiltrators with a shared word and 1 Mr White without a word. Either setting can be Random. Each deal picks a valid combination with at least two civilians and one Undercover team member.
+## Difficulty
+
+Easy starts with 196 familiar pairs that children can describe without specialized knowledge. Normal has 664 pairs including similar concepts and short phrases. Complex has 1,673 pairs including specialized vocabulary and longer phrases. The theme menu shows available themes and pair counts for the selected level.
+
+After playing, use the results screen to choose the level that best fits your group for that pair. Think about whether everyone understood both answers and could find several clues without giving the word away. The choice is saved on this device for that language. Select Suggested level to restore the default for that pair.
+
+## Team selection
+
+The suggested roles reset when the player count changes. Set the **Undercover total** first, then choose how many of those players are Mr White. For example, with 7 players, 3 Undercover including 1 Mr White gives 4 civilians, 2 infiltrators with a shared word and 1 Mr White without a word. Either setting can be Random. Each deal picks a valid combination with a strict civilian majority. Mr White counts once inside the Undercover total. The maximum team size is half the player count rounded down for odd counts, or one less than half for even counts.
 
 | Players | Undercover total | Including Mr White |
 | --- | --- | --- |

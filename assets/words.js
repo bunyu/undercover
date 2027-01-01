@@ -206,7 +206,7 @@ const easyRows = [
  [1,2,3,5,7,8,11,13,16,19],
  [1,2,3,7,9,11,12,13,15,18]
 ]
-function deck(category,level){
+function originalDeck(category,level){
  const rows=[]
  packs.forEach((pack,index)=>{
    if(category && category!==index+1)return
@@ -880,3 +880,64 @@ pirates,marins,chevaliers,princesses,sorcières,magiciens,fées,lutins,dragons,l
 cướp biển,thủy thủ,hiệp sĩ,công chúa,phù thủy,ảo thuật gia,nàng tiên,yêu tinh,rồng,kỳ lân,rô-bốt,quái vật,ma,cà rồng,thám tử,kẻ trộm,cao bồi,cảnh sát trưởng,lữ khách,nhà khoa học
 pirates,sailors,knights,princesses,witches,wizards,fairies,goblins,dragons,unicorns,robots,monsters,ghosts,vampires,detectives,thieves,cowboys,sheriffs,travelers,scientists`
 scenes.split('\n\n').forEach(scene)
+
+// Hand-reviewed familiar pairs, by original row within each theme (1..30).
+// Prefer concrete, distinct concepts that young players can describe independently.
+const familiar=[
+ [1,2,3,4,5,6,7,8,9,10,11,12,13,15,17,18,20],
+ [1,2,3,4,5,6,8,9,10,11,12,14,15,18,20],
+ [1,2,3,4,5,6,7,8,9,12,15,17,20],
+ [1,2,3,4,5,6,8,9,10,16,18,20],
+ [1,2,3,4,5,7,8,9,10,11,16,19,20],
+ [1,2,3,4,5,6,7,8,9,10,12,13,16,17,18,19],
+ [1,3,4,5,6,7,8,10,15,20],
+ [1,2,3,4,5,6,7,8,9,10,14,15,16],
+ [1,2,3,4,5,6,7,9,13,15,17],
+ [1,2,3,4,5,6,7,13,17],
+ [1,2,5,6,7,9,10,19,20],
+ [1,2,3,4,5,6,8,9,10],
+ [1,5,6,7,8,9,10,17],
+ [2,3,4,5,6,7,8,10],
+ [2,4,5,6,7,8,9,15],
+ [1,2,4,6,8,9,10,11,16],
+ [1,2,3,4,5,10],
+ [1,2,3,4,5,6,7,8,9,10]
+]
+const library=packs.map((pack,index)=>{
+ const rows=[]
+ for(let tier=0;tier<3;tier++){
+   for(const pair of originalDeck(index+1,tier)){
+     const pos=rows.length+1
+     let difficulty=tier
+     if(index<familiar.length){
+       difficulty=familiar[index].includes(pos)?0:Math.max(1,tier)
+     }else if(index===18){
+       // Countries require geography knowledge.
+       difficulty=pos<=20?1:2
+     }else if(index===19){
+       difficulty=tier===0 && pair[2].split('/').every(w=>!w.includes(' '))?1:2
+     }else{
+       // Multi-part clues and specialist activities are demanding even with short words.
+       const specialist=[30,34,35,37].includes(index+1)
+       const long=pair.some(text=>text.split('/').some(w=>w.split(' ').length>4))
+       difficulty=specialist||tier===2||long?2:1
+     }
+     rows.push({pair,difficulty})
+   }
+ }
+ return rows
+})
+let ratings={}
+try{ratings=JSON.parse(localStorage.getItem('pairLevels'))||{}}catch(e){}
+function pairLevel(entry,language){
+ const value=ratings[language+':'+entry.pair[language]]
+ return [0,1,2].includes(value)?value:entry.difficulty
+}
+function deck(category,level,language=lang){
+ const rows=[]
+ library.forEach((theme,index)=>{
+   if(category && category!==index+1)return
+   for(const entry of theme)if(pairLevel(entry,language)===level)rows.push(entry.pair)
+ })
+ return rows
+}

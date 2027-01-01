@@ -12,8 +12,8 @@ with sync_playwright() as pw:
     p.set_default_timeout(2000)
     ev=p.evaluate
     assert ev('lang===0 && t.rules==="Règles" && labels.length===keys.length')
-    assert ev('''[0,1,2].every(l=>deck(0,l).length===[827,829,877][l] &&
-        packs.every((_,j)=>deck(j+1,l).length>=10 &&
+    assert ev('''[0,1,2].every(l=>deck(0,l).length===[196,664,1673][l] &&
+        packs.every((_,j)=>
         deck(j+1,l).every(row=>row.length===3 && row.every((pair,k)=>{
           const a=pair.split('/')
           return a.length===2 && a.every(x=>x.trim() && !x.includes("undefined") && matches(x,x,k)) && !matches(a[0],a[1],k) && !matches(a[1],a[0],k)
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         ('boots','Boots',2),('boot','Boots',2),('CHERRIES','Cherry',2)]:
         assert ev('a=>matches(...a)',[guess,target,lang]),guess
     assert ev('!matches("catfish","cat",2) && !matches("car","Carsick",2)')
-    ev("n=4;recommend()")
+    ev("n=5;recommend();under=1;setup()")
     p.select_option("#white","2")
     assert p.locator(".primary").is_disabled()
     p.select_option("#white","1")
@@ -121,16 +121,17 @@ with sync_playwright() as pw:
       for(n=3;n<=12;n++){
         under=white=-1
         const options=combinations()
-        if(options.length!==(n-1)*n/2-1)return false
+        if(options.length!==Math.floor((n-1)/2)*(Math.floor((n-1)/2)+3)/2)return false
         for(const [u,w] of options){
           under=u;white=w;start()
-          if(count(0)<2||count(1)!==u-w||count(2)!==w||u+w===0)return false
+          if(count(0)*2<=n||count(1)!==u-w||count(2)!==w||u+w===0)return false
         }
       }
       return true
     }''')
     for language in range(3):
-        ev('k=>{lang=k;n=5;names=[];recommend()}',language)
+        ev('k=>{lang=k;n=7;names=[];recommend()}',language)
+        p.select_option('#under','2')
         p.select_option('#white','3')
         assert p.locator('.primary').is_disabled()
         p.select_option('#white','0')
@@ -140,6 +141,7 @@ with sync_playwright() as pw:
         ev('nextRound();resolveVote(roles.indexOf(1))')
         assert ev('live')
         ev('resolveVote(roles.indexOf(0))')
+        assert ev("live");ev("resolveVote(alive.find(k=>roles[k]===0));resolveVote(alive.find(k=>roles[k]===0))")
         assert ev('!live && app.innerText.includes(t.oddWins)')
         ev('setup()')
         p.select_option('#under','-1')
@@ -211,7 +213,7 @@ with sync_playwright() as pw:
         for(let game=0;game<40;game++){
           const previous=playOrder.join()
           start()
-          if(previous===playOrder.join()||new Set(playOrder).size!==n||count(0)<2)return false
+          if(previous===playOrder.join()||new Set(playOrder).size!==n||count(0)*2<=n)return false
           for(const k of playOrder){
             if(i!==k||document.querySelector('#turnName').value!==(names[k]||''))return false
             reveal();app.lastElementChild.click()
@@ -222,9 +224,23 @@ with sync_playwright() as pw:
       }
       return true
     }''')
-    ev('n=7;under=4;white=0;start();nextRound();resolveVote(roles.indexOf(0))')
+    ev('n=9;under=4;white=0;start();nextRound();for(let j=0;j<3;j++)resolveVote(alive.find(k=>roles[k]===0))')
     assert ev('live && count(0)===2 && count(1)===4')
     ev('nextRound();resolveVote(alive.find(k=>roles[k]===0))')
     assert ev('!live && count(0)===1 && app.innerText.includes(t.oddWins)')
     assert not errors,errors
     print('Shuffled order and last civilian passed')
+    for language in range(3):
+        ev('k=>{lang=k;n=8;under=white=-1;category=0;level=0;bag=[];setup()}',language)
+        assert ev('document.querySelector("#under").lastElementChild.value==="3"')
+        assert ev('document.querySelector("#pack").options.length===19')
+        assert ev('deck(0,0).every(pair=>!library.slice(18).some(rows=>rows.some(r=>r.pair===pair)))')
+        ev('start();finish(t.groupWins,t.out)')
+        pair=ev('currentPair[lang]')
+        p.select_option('#rate','2')
+        assert ev('!deck(0,0).includes(currentPair) && deck(0,2).includes(currentPair)')
+        p.reload()
+        assert ev('([k,name])=>deck(0,2,k).some(row=>row[k]===name)',[language,pair])
+        ev('ratings={}; localStorage.removeItem("pairLevels")')
+    assert not errors,errors
+    print('Civilian majority and custom difficulty passed')

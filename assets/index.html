@@ -90,7 +90,7 @@ Aléatoire|Ngẫu nhiên|Random
 Le nombre de Mr White ne peut pas dépasser le total des infiltrés.|Số Mr White không thể lớn hơn tổng số gián điệp.|Mr White count cannot exceed the Undercover total.
 Nouveau tirage à chaque partie.|Bốc thăm lại mỗi ván.|Random counts are drawn each game.
 Ton prénom|Tên của bạn|Your name
-La partie commence avec au moins deux civils. L’ordre est tiré au sort à chaque partie.|Mỗi ván bắt đầu với ít nhất hai dân thường. Thứ tự chơi được xáo trộn mỗi ván.|Each game starts with at least two civilians and a shuffled playing order.
+Les civils sont toujours majoritaires au départ. Les Mr White sont inclus dans le total des infiltrés.|Dân thường luôn chiếm đa số khi bắt đầu. Tổng số gián điệp đã bao gồm Mr White.|Civilians always start in the majority. The Undercover total includes Mr White.
 Infiltrés au total|Tổng số gián điệp|Undercover total
 Dont Mr White|Trong đó có Mr White|Including Mr White
 Classement|Bảng xếp hạng|Party standings
@@ -98,8 +98,14 @@ Remettre les scores à zéro|Đặt lại điểm|Reset scores
 Effacer tous les points et garder les prénoms ?|Xóa toàn bộ điểm và giữ tên người chơi?|Clear all points and keep player names?
 Aucun point pour le moment.|Chưa có điểm.|No scores yet.
 Chaque place garde ses points, même si le prénom change.|Điểm gắn với vị trí, kể cả khi đổi tên.|Scores stay with each seat when names change.
-Avec un mot|Có từ|With a word`.split('\n').map(line=>line.split('|'))
-const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range hats civilians suggest level easy normal complex card hat bluff guess hint answer submit wrong winner correct noWord rolesTitle random invalid redraw yourName orderRule total including standings reset erase empty seats withWord'.split(' ')
+Avec un mot|Có từ|With a word
+Quel niveau pour votre groupe ?|Độ khó với nhóm của bạn?|How hard was this pair for your group?
+Votre choix s’applique aux prochaines parties dans cette langue.|Lựa chọn áp dụng cho các ván sau bằng ngôn ngữ này.|Your choice applies to future games in this language.
+Niveau proposé|Mức đề xuất|Suggested level
+Mots familiers, faciles à expliquer|Từ quen thuộc, dễ mô tả|Familiar, easy-to-describe words
+Mots proches et expressions courtes|Từ gần nghĩa và cụm từ ngắn|Similar words and short phrases
+Notions précises ou expressions longues|Khái niệm chuyên sâu hoặc cụm từ dài|Specialized concepts or longer phrases`.split('\n').map(line=>line.split('|'))
+const keys='rules quit language title intro players names player theme all deal duplicate roles how win back secret pass privacy show word hide round clue starts vote who tie eliminate confirm change out still next groupWins oddWins odd group replay settings leave resume range hats civilians suggest level easy normal complex card hat bluff guess hint answer submit wrong winner correct noWord rolesTitle random invalid redraw yourName orderRule total including standings reset erase empty seats withWord rate saved defaultLevel easyHint normalHint hardHint'.split(' ')
 const app=document.querySelector('main'),nav=document.querySelector('#nav')
 let lang=0
 try{lang=Number(localStorage.language)||0}catch(e){}
@@ -145,7 +151,7 @@ function stepper(label,value,action,min,max){
 // -1 keeps the choice random across replays. Only the dealt counts change.
 function combinations(){
  const choices=[]
- for(let u=1;u<n-1;u++){
+ for(let u=1;2*u<n;u++){
    if(under!==-1 && under!==u)continue
    for(let w=0;w<=u;w++){
      if(white===-1 || white===w)choices.push([u,w])
@@ -155,7 +161,7 @@ function combinations(){
 }
 function roleInput(label,id,value){
  let options=''
- for(let j=-1;j<n-1;j++){
+ for(let j=-1;2*j<n;j++){
    if(id==='under' && j===0)continue
    options+='<option value="'+j+'" '+(value===j?'selected':'')+'>'+(j===-1?t.random:j)+'</option>'
  }
@@ -200,11 +206,11 @@ function setup(){
  ${roleInput(t.including,'white',white)}
  <div class=row><strong id=civil></strong><button style="font-size:14px;padding:10px" onclick="recommend()">${t.suggest} · ${suggested().join(' / ')}</button></div>
  <p id=roleHint aria-live="polite" style="font-size:14px"></p>
- <details><summary>${t.names}</summary></details><br><label>${t.level}<select id=difficulty><option>${t.easy}</option><option>${t.normal}</option><option>${t.complex}</option></select></label><label>${t.theme}<select id=pack></select></label></section>`)
+ <details><summary>${t.names}</summary></details><br><label>${t.level}<select id=difficulty><option>${t.easy}</option><option>${t.normal}</option><option>${t.complex}</option></select></label><p id=levelHint></p><label>${t.theme}<select id=pack></select></label></section>`)
  const language=document.querySelector('#language')
  language.selectedIndex=lang
  language.onchange=()=>{
-   lang=language.selectedIndex
+   lang=language.selectedIndex;bag=[]
    try{localStorage.language=lang}catch(e){}
    setup()
  }
@@ -216,11 +222,20 @@ function setup(){
  }
  const difficulty=document.querySelector('#difficulty')
  difficulty.selectedIndex=level
- difficulty.onchange=()=>{level=difficulty.selectedIndex;bag=[]}
  const pack=document.querySelector('#pack')
- for(let k of [t.all,...packs.map(p=>p[0][lang])])pack.add(new Option(k))
- pack.selectedIndex=category
- pack.onchange=()=>{category=pack.selectedIndex;bag=[]}
+ function listThemes(){
+   document.querySelector('#levelHint').textContent=[t.easyHint,t.normalHint,t.hardHint][level]
+   pack.innerHTML=''
+   for(let j=0;j<=packs.length;j++){
+     const size=deck(j,level).length
+     if(size)pack.add(new Option((j?packs[j-1][lang]:t.all)+' · '+size,j))
+   }
+   if(!deck(category,level).length)category=0
+   pack.value=String(category)
+ }
+ difficulty.onchange=()=>{level=difficulty.selectedIndex;bag=[];listThemes()}
+ listThemes()
+ pack.onchange=()=>{category=Number(pack.value);bag=[]}
  const table=document.createElement('details')
  table.id='standings'
  table.innerHTML='<summary>'+t.standings+'</summary>'+ranking()+'<p>'+t.seats+'</p><button id="resetScores">'+t.reset+'</button>'
@@ -254,6 +269,7 @@ function shuffleOrder(){
  }
  playOrder=order
 }
+let currentPair
 function start(){
  const choice=pick(combinations())
  if(!choice)return
@@ -261,7 +277,9 @@ function start(){
  teams=Array.from({length:n},(_,j)=>(names[j]||'').trim().normalize()||t.player+' '+(j+1))
  if(new Set(teams.map(x=>x.toLowerCase())).size<n){alert(t.duplicate);return}
  if(!bag.length)bag=deck(category,level)
- words=bag.splice(bag.indexOf(pick(bag)),1)[0][lang].split('/')
+ if(!bag.length){setup();return}
+ currentPair=bag.splice(bag.indexOf(pick(bag)),1)[0]
+ words=currentPair[lang].split('/')
  if(Math.random()<.5)words.reverse()
  alive=teams.map((x,j)=>j);roles=teams.map(()=>0)
  const pool=alive.slice()
@@ -376,8 +394,27 @@ function finish(title,result,underWon=false,solo=null){
    summary+='<section>'+[t.civilians,t.odd+" · "+t.withWord,t.hats][role]+' · <strong>'+(words[role]||t.noWord)+'</strong><p>'+list(role)+'</p></section>'
  }
  show(t.round+' '+round,title,'<p>'+result+'</p>'+summary)
+ const panel=document.createElement('section')
+ const key=lang+':'+currentPair[lang]
+ const levels=[t.easy,t.normal,t.complex]
+ const suggestedLevel=library.flat().find(entry=>entry.pair===currentPair).difficulty
+ panel.innerHTML='<label>'+t.rate+'<p>'+words.join(' / ')+'</p><select id=rate></select></label><p>'+t.saved+'</p>'
+ const rate=panel.querySelector('select')
+ rate.add(new Option(t.defaultLevel+' · '+levels[suggestedLevel],-1))
+ levels.forEach((text,j)=>rate.add(new Option(text,j)))
+ rate.value=key in ratings?ratings[key]:-1
+ rate.onchange=()=>{
+   if(rate.value==='-1')delete ratings[key]
+   else ratings[key]=Number(rate.value)
+   try{localStorage.setItem('pairLevels',JSON.stringify(ratings))}catch(e){}
+   bag=bag.filter(row=>row!==currentPair)
+   replay.disabled=deck(category,level).length===0
+ }
+ app.insertBefore(panel,app.querySelector('section'))
  nav.textContent=t.settings;nav.onclick=setup
- button(t.replay,start);button(t.settings,setup,false)
+ button(t.replay,start)
+ const replay=app.lastElementChild
+ button(t.settings,setup,false)
 }
 // Return false only on setup so Android can finish the activity.
 function handleBack(){
